@@ -104,9 +104,32 @@ class DolbyController private constructor(context: Context) {
         int(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT)
         bool(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE)
         bool(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE)
+        if (GEQ_KEYS.any { p.contains(it) }) {
+            e.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile)
+        }
+    }
+
+    private fun baseGeq(p: SharedPreferences): IntArray =
         p.getString(KEY_GEQ, null)?.split(",")?.mapNotNull { it.toIntOrNull() }
-            ?.takeIf { it.size == GEQ_BANDS }
-            ?.let { e.setDapParameter(DsParam.GEQ_BAND_GAINS, it.toIntArray(), profile) }
+            ?.takeIf { it.size == GEQ_BANDS }?.toIntArray() ?: IntArray(GEQ_BANDS)
+
+    /** The user's curve with the enhancers on top, as the engine gets it. */
+    private fun engineGeq(profile: Int): IntArray {
+        val p = profilePrefs(profile)
+        val gains = baseGeq(p)
+        val bass = p.getInt(KEY_BASS_LEVEL, 0)
+        if (bass > 0) {
+            val weights = BASS_CURVES.getOrElse(p.getInt(KEY_BASS_CURVE, 0)) { BASS_CURVES[0] }
+            for (i in weights.indices) {
+                gains[i] = (gains[i] + (bass * BASS_GAIN_MULTIPLIER * weights[i]).toInt())
+                    .coerceIn(-GEQ_LIMIT, GEQ_LIMIT)
+            }
+        }
+        return gains
+    }
+
+    private fun pushGeq(profile: Int) {
+        withEffect(Unit) { it.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile) }
     }
 
     fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
@@ -177,6 +200,25 @@ class DolbyController private constructor(context: Context) {
     fun setDialogueAmount(v: Int) = setParam(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT, v)
     fun getBass() = readBool(KEY_BASS, tuningBool("bass-enhancer-enable"))
     fun setBass(v: Boolean) = setParam(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE, v)
+    /** Bass boost on the low bands, 0-100; above 0 it also turns the bass enhancer on. */
+    fun getBassLevel() = profilePrefs(getProfile()).getInt(KEY_BASS_LEVEL, 0)
+
+    fun setBassLevel(level: Int) {
+        val profile = getProfile()
+        profilePrefs(profile).edit().putInt(KEY_BASS_LEVEL, level.coerceIn(0, 100)).apply()
+        setBass(level > 0)
+        pushGeq(profile)
+    }
+
+    /** Which of [BASS_CURVES] shapes the bass boost. */
+    fun getBassCurve() = profilePrefs(getProfile()).getInt(KEY_BASS_CURVE, 0)
+
+    fun setBassCurve(curve: Int) {
+        val profile = getProfile()
+        profilePrefs(profile).edit().putInt(KEY_BASS_CURVE, curve.coerceIn(0, BASS_CURVES.size - 1)).apply()
+        pushGeq(profile)
+    }
+
     fun getVolumeLeveler() = readBool(KEY_LEVELER, tuningBool("volume-leveler-enable"))
     fun setVolumeLeveler(v: Boolean) = setParam(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE, v)
 
@@ -193,7 +235,7 @@ class DolbyController private constructor(context: Context) {
         if (gains.size != GEQ_BANDS) return
         val profile = getProfile()
         profilePrefs(profile).edit().putString(KEY_GEQ, gains.joinToString(",")).apply()
-        withEffect(Unit) { it.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile) }
+        pushGeq(profile)
     }
 
     /** The ten shown bands are every other engine band. */
@@ -265,6 +307,28 @@ class DolbyController private constructor(context: Context) {
         private const val KEY_BASS = "bass"
         private const val KEY_LEVELER = "volume_leveler"
         private const val KEY_GEQ = "geq"
+        private const val KEY_BASS_LEVEL = "bass_level"
+        private const val KEY_BASS_CURVE = "bass_curve"
+        private val GEQ_KEYS = listOf(KEY_GEQ, KEY_BASS_LEVEL)
+
+        const val GEQ_LIMIT = 150
+        private const val BASS_GAIN_MULTIPLIER = 1.4f
+
+        /** Per-band weights of the bass boost: balanced, sub boost and punch. */
+        val BASS_CURVES = listOf(
+            floatArrayOf(
+                1.00f, 1.00f, 0.95f, 0.90f, 0.80f, 0.70f, 0.55f, 0.40f, 0.25f, 0.15f,
+                0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f,
+            ),
+            floatArrayOf(
+                1.20f, 1.15f, 1.05f, 0.90f, 0.70f, 0.55f, 0.40f, 0.25f, 0.10f, 0.05f,
+                0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f,
+            ),
+            floatArrayOf(
+                0.90f, 0.95f, 1.00f, 1.00f, 0.90f, 0.75f, 0.60f, 0.45f, 0.30f, 0.20f,
+                0.10f, 0.05f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f,
+            ),
+        )
 
         @Volatile private var instance: DolbyController? = null
 
