@@ -125,7 +125,14 @@ class DolbyController private constructor(context: Context) {
                     .coerceIn(-GEQ_LIMIT, GEQ_LIMIT)
             }
         }
+        boost(gains, TREBLE_BANDS, p.getInt(KEY_TREBLE_LEVEL, 0), TREBLE_GAIN_MULTIPLIER)
         return gains
+    }
+
+    private fun boost(gains: IntArray, bands: IntRange, level: Int, multiplier: Float) {
+        if (level <= 0) return
+        val gain = (level * multiplier).toInt()
+        for (i in bands) gains[i] = (gains[i] + gain).coerceIn(-GEQ_LIMIT, GEQ_LIMIT)
     }
 
     private fun pushGeq(profile: Int) {
@@ -219,6 +226,15 @@ class DolbyController private constructor(context: Context) {
         pushGeq(profile)
     }
 
+    /** Treble boost on the top bands, 0-100. */
+    fun getTrebleLevel() = profilePrefs(getProfile()).getInt(KEY_TREBLE_LEVEL, 0)
+
+    fun setTrebleLevel(level: Int) {
+        val profile = getProfile()
+        profilePrefs(profile).edit().putInt(KEY_TREBLE_LEVEL, level.coerceIn(0, 100)).apply()
+        pushGeq(profile)
+    }
+
     fun getVolumeLeveler() = readBool(KEY_LEVELER, tuningBool("volume-leveler-enable"))
     fun setVolumeLeveler(v: Boolean) = setParam(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE, v)
 
@@ -309,7 +325,10 @@ class DolbyController private constructor(context: Context) {
         private const val KEY_GEQ = "geq"
         private const val KEY_BASS_LEVEL = "bass_level"
         private const val KEY_BASS_CURVE = "bass_curve"
-        private val GEQ_KEYS = listOf(KEY_GEQ, KEY_BASS_LEVEL)
+        private const val KEY_TREBLE_LEVEL = "treble_level"
+        private val GEQ_KEYS = listOf(KEY_GEQ, KEY_BASS_LEVEL, KEY_TREBLE_LEVEL)
+        private val TREBLE_BANDS = 14..19
+        private const val TREBLE_GAIN_MULTIPLIER = 1.5f
 
         const val GEQ_LIMIT = 150
         private const val BASS_GAIN_MULTIPLIER = 1.4f

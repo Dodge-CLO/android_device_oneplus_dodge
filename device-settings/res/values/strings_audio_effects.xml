@@ -38,6 +38,9 @@
     <string name="dolby_bass_curve_sub_boost">Sub boost</string>
     <string name="dolby_bass_curve_punch">Punch</string>
     <string name="dolby_bass_level">Bass level</string>
+    <string name="dolby_treble_enhancer">Treble enhancer</string>
+    <string name="dolby_treble_enhancer_summary">Enhances high-frequency sounds for clearer treble</string>
+    <string name="dolby_treble_level">Treble level</string>
     <string name="dolby_bass_summary">Deeper, fuller bass</string>
     <string name="dolby_leveler_title">Volume leveler</string>
     <string name="dolby_leveler_summary">Keep loudness even between and within tracks</string>
