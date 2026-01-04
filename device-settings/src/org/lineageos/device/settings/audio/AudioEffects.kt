@@ -43,6 +43,12 @@ object AudioEffects {
     private val handler = Handler(thread.looper)
     private val reapply = Runnable { reapplyNow() }
     private var appContext: Context? = null
+    @Volatile private var appProfiles: AppProfiles? = null
+
+    fun appProfiles(context: Context): AppProfiles =
+        appProfiles ?: synchronized(this) {
+            appProfiles ?: AppProfiles(context, handler).also { appProfiles = it }
+        }
     private var monitoring = false
 
     private fun prefs(context: Context) =
@@ -101,6 +107,7 @@ object AudioEffects {
         appContext = app
         if (monitoring) return
         monitoring = true
+        appProfiles(app).start()
         val am = app.getSystemService(AudioManager::class.java)
         am.registerAudioPlaybackCallback(object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>) {

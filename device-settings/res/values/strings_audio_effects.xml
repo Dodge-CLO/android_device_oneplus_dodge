@@ -68,6 +68,18 @@
     <string name="dolby_preset_metal">Metal</string>
     <string name="dolby_preset_acoustic">Acoustic</string>
 
+    <!-- Per-app profiles -->
+    <string name="app_profiles_title">App profiles</string>
+    <string name="app_profiles_subtitle">Choose a Dolby profile for each app</string>
+    <string name="app_profiles_enable">Switch profile per app</string>
+    <string name="app_profiles_enable_summary">Play an app\'s profile while it is in the foreground</string>
+    <string name="app_profiles_headphone_only">Only with headphones</string>
+    <string name="app_profiles_headphone_only_summary">Keep your profile on the speaker</string>
+    <string name="app_profiles_default">Default</string>
+    <string name="app_profiles_search_placeholder">Search apps</string>
+    <string name="app_profiles_clear_all">Clear all</string>
+    <string name="app_profiles_assigned">%1$d apps assigned</string>
+
     <!-- Dolby live status -->
     <string name="dolby_status_title">Live status</string>
     <string name="dolby_status_processing">Dolby is processing</string>

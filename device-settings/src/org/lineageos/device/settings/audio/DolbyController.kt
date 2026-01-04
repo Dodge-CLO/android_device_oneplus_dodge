@@ -76,8 +76,21 @@ class DolbyController private constructor(context: Context) {
             }
         }
 
+    @Volatile private var profileOverride: Int? = null
+
+    /** Plays [profile] instead of the user's own one until cleared (per-app profiles). */
+    fun setProfileOverride(profile: Int?) {
+        if (profile == profileOverride) return
+        profileOverride = profile
+        withEffect(Unit) {
+            val active = getProfile()
+            it.profile = active
+            applyProfile(it, active)
+        }
+    }
+
     private fun restore(e: DolbyAudioEffect) {
-        val profile = prefs.getInt(KEY_PROFILE, 0)
+        val profile = getProfile()
         try {
             e.profile = profile
             applyProfile(e, profile)
@@ -147,10 +160,12 @@ class DolbyController private constructor(context: Context) {
         withEffect(Unit) { it.dsOn = on }
     }
 
-    fun getProfile(): Int = prefs.getInt(KEY_PROFILE, 0)
+    /** The profile playing: an app's profile while one applies, else the user's own. */
+    fun getProfile(): Int = profileOverride ?: prefs.getInt(KEY_PROFILE, 0)
 
     fun setProfile(profile: Int) {
         prefs.edit().putInt(KEY_PROFILE, profile).apply()
+        profileOverride = null
         withEffect(Unit) {
             it.profile = profile
             applyProfile(it, profile)
