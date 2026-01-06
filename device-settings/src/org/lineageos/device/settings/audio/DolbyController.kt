@@ -264,16 +264,59 @@ class DolbyController private constructor(context: Context) {
         pushGeq(profile)
     }
 
-    /** The ten shown bands are every other engine band. */
-    fun getGeq10(): IntArray = getGeq().filterIndexed { i, _ -> i % 2 == 0 }.toIntArray()
-
-    fun setGeq10(bands: IntArray) {
-        val g = IntArray(GEQ_BANDS)
-        bands.forEachIndexed { i, v -> if (i * 2 < GEQ_BANDS) g[i * 2] = v }
-        for (i in 1 until GEQ_BANDS - 1 step 2) g[i] = (g[i - 1] + g[i + 1]) / 2
-        g[GEQ_BANDS - 1] = g[GEQ_BANDS - 2]
-        setGeq(g)
+    /** How many equalizer bands the user edits; the engine always gets 20. */
+    enum class BandMode(val bands: Int, val frequencies: List<Int>, val indices: List<Int>) {
+        TEN(10, BAND_FREQUENCIES_10, listOf(0, 2, 4, 6, 8, 10, 12, 14, 16, 18)),
+        FIFTEEN(15, BAND_FREQUENCIES_15, listOf(0, 1, 2, 3, 4, 5, 6, 8, 11, 12, 14, 15, 17, 18, 19)),
+        TWENTY(20, BAND_FREQUENCIES_20, (0 until GEQ_BANDS).toList()),
     }
+
+    fun getBandMode(): BandMode =
+        BandMode.entries.getOrElse(prefs.getInt(KEY_BAND_MODE, 0)) { BandMode.TEN }
+
+    fun setBandMode(mode: BandMode) {
+        prefs.edit().putInt(KEY_BAND_MODE, mode.ordinal).apply()
+    }
+
+    /** The stored curve as the bands of [mode]. */
+    fun getBands(mode: BandMode = getBandMode()): IntArray {
+        val g = getGeq()
+        return IntArray(mode.bands) { g.getOrElse(mode.indices[it]) { 0 } }
+    }
+
+    /** Sets the curve from the bands of [mode], interpolating the engine bands in between. */
+    fun setBands(bands: IntArray, mode: BandMode = getBandMode()) {
+        setGeq(toEngineBands(bands, mode))
+    }
+
+    fun toEngineBands(bands: IntArray, mode: BandMode): IntArray {
+        val result = IntArray(GEQ_BANDS)
+        mode.indices.forEachIndexed { i, target -> if (i < bands.size) result[target] = bands[i] }
+        when (mode) {
+            BandMode.TEN -> {
+                for (i in 0 until GEQ_BANDS - 2 step 2) result[i + 1] = (result[i] + result[i + 2]) / 2
+                result[GEQ_BANDS - 1] = result[GEQ_BANDS - 2]
+            }
+            BandMode.FIFTEEN -> {
+                (0 until GEQ_BANDS).filter { it !in mode.indices }.forEach { idx ->
+                    val prev = mode.indices.filter { it < idx }.maxOrNull() ?: 0
+                    val next = mode.indices.filter { it > idx }.minOrNull() ?: (GEQ_BANDS - 1)
+                    result[idx] = if (prev < idx && next > idx) {
+                        val ratio = (idx - prev).toFloat() / (next - prev)
+                        (result[prev] + ratio * (result[next] - result[prev])).toInt()
+                    } else {
+                        result[prev]
+                    }
+                }
+            }
+            BandMode.TWENTY -> Unit
+        }
+        return result
+    }
+
+    fun getGeq10(): IntArray = getBands(BandMode.TEN)
+
+    fun setGeq10(bands: IntArray) = setBands(bands, BandMode.TEN)
 
     /** Index into R.array.dolby_preset_values whose curve matches the current one, or -1. */
     fun matchingPreset(): Int {
@@ -319,6 +362,15 @@ class DolbyController private constructor(context: Context) {
         private const val EFFECT_PRIORITY = 100
         const val GEQ_BANDS = 20
         val BAND_FREQUENCIES = listOf(32, 64, 125, 250, 500, 1000, 2250, 5000, 10000, 19688)
+        val BAND_FREQUENCIES_10 = BAND_FREQUENCIES
+        val BAND_FREQUENCIES_15 = listOf(
+            32, 47, 94, 141, 234, 469, 844, 1313, 2250, 3750, 5813, 9000, 11250, 13875, 19688,
+        )
+        val BAND_FREQUENCIES_20 = listOf(
+            32, 47, 141, 234, 328, 469, 656, 844, 1031, 1313,
+            1688, 2250, 3000, 3750, 4688, 5813, 7125, 9000, 11250, 19688,
+        )
+        private const val KEY_BAND_MODE = "band_mode"
 
         private const val PREFS = "dolby"
         private const val PREFS_PROFILE = "dolby_profile_"
