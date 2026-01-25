@@ -125,6 +125,7 @@ class DolbyController private constructor(context: Context) {
                     .coerceIn(-GEQ_LIMIT, GEQ_LIMIT)
             }
         }
+        boost(gains, MID_BANDS, p.getInt(KEY_MID_LEVEL, 0), MID_GAIN_MULTIPLIER)
         boost(gains, TREBLE_BANDS, p.getInt(KEY_TREBLE_LEVEL, 0), TREBLE_GAIN_MULTIPLIER)
         return gains
     }
@@ -223,6 +224,15 @@ class DolbyController private constructor(context: Context) {
     fun setBassCurve(curve: Int) {
         val profile = getProfile()
         profilePrefs(profile).edit().putInt(KEY_BASS_CURVE, curve.coerceIn(0, BASS_CURVES.size - 1)).apply()
+        pushGeq(profile)
+    }
+
+    /** Mid boost for vocals and instruments, 0-100. */
+    fun getMidLevel() = profilePrefs(getProfile()).getInt(KEY_MID_LEVEL, 0)
+
+    fun setMidLevel(level: Int) {
+        val profile = getProfile()
+        profilePrefs(profile).edit().putInt(KEY_MID_LEVEL, level.coerceIn(0, 100)).apply()
         pushGeq(profile)
     }
 
@@ -326,7 +336,10 @@ class DolbyController private constructor(context: Context) {
         private const val KEY_BASS_LEVEL = "bass_level"
         private const val KEY_BASS_CURVE = "bass_curve"
         private const val KEY_TREBLE_LEVEL = "treble_level"
-        private val GEQ_KEYS = listOf(KEY_GEQ, KEY_BASS_LEVEL, KEY_TREBLE_LEVEL)
+        private const val KEY_MID_LEVEL = "mid_level"
+        private val GEQ_KEYS = listOf(KEY_GEQ, KEY_BASS_LEVEL, KEY_MID_LEVEL, KEY_TREBLE_LEVEL)
+        private val MID_BANDS = 5..13
+        private const val MID_GAIN_MULTIPLIER = 1.3f
         private val TREBLE_BANDS = 14..19
         private const val TREBLE_GAIN_MULTIPLIER = 1.5f
 
