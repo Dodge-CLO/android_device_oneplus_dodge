@@ -38,6 +38,13 @@ class DolbyController private constructor(context: Context) {
     private fun profilePrefs(profile: Int): SharedPreferences =
         appContext.getSharedPreferences("$PREFS_PROFILE$profile", Context.MODE_PRIVATE)
 
+    internal fun mainPrefs(): SharedPreferences = prefs
+
+    internal fun profilePrefsFor(profile: Int): SharedPreferences = profilePrefs(profile)
+
+    /** The user's own profile, whatever an app profile plays meanwhile. */
+    fun getSelectedProfile(): Int = prefs.getInt(KEY_PROFILE, 0)
+
     @Synchronized
     private fun effect(): DolbyAudioEffect? {
         effect?.let { current ->

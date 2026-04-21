@@ -44,6 +44,23 @@ object AudioEffects {
     private val reapply = Runnable { reapplyNow() }
     private var appContext: Context? = null
     @Volatile private var appProfiles: AppProfiles? = null
+    @Volatile private var deviceMemory: DeviceMemory? = null
+
+    fun deviceMemory(context: Context): DeviceMemory =
+        deviceMemory ?: synchronized(this) {
+            deviceMemory ?: DeviceMemory(context).also { deviceMemory = it }
+        }
+
+    /** Per-device memory and per-app profiles both pick the profile, so only one runs. */
+    fun setDeviceMemoryEnabled(context: Context, enabled: Boolean) {
+        if (enabled) appProfiles(context).enabled = false
+        deviceMemory(context).enabled = enabled
+    }
+
+    fun setAppProfilesEnabled(context: Context, enabled: Boolean) {
+        if (enabled) deviceMemory(context).enabled = false
+        appProfiles(context).enabled = enabled
+    }
 
     fun appProfiles(context: Context): AppProfiles =
         appProfiles ?: synchronized(this) {
@@ -108,6 +125,7 @@ object AudioEffects {
         if (monitoring) return
         monitoring = true
         appProfiles(app).start()
+        deviceMemory(app).prime()
         val am = app.getSystemService(AudioManager::class.java)
         am.registerAudioPlaybackCallback(object : AudioManager.AudioPlaybackCallback() {
             override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>) {
@@ -163,6 +181,7 @@ object AudioEffects {
         val app = appContext ?: return
         val deviceChanged = pendingDeviceChange
         pendingDeviceChange = false
+        if (deviceChanged) deviceMemory(app).onOutputChanged()
         when (getMode(app)) {
             MODE_DOLBY -> {
                 DolbyController.get(app).reapply()

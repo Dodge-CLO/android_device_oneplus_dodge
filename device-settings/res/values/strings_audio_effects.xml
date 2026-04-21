@@ -68,6 +68,12 @@
     <string name="dolby_preset_metal">Metal</string>
     <string name="dolby_preset_acoustic">Acoustic</string>
 
+    <!-- Per-device state memory -->
+    <string name="device_state_memory_title">Per-device audio memory</string>
+    <string name="device_state_memory_summary">Remember Dolby settings for each audio device (headphones, speakers, Bluetooth)</string>
+    <string name="device_state_memory_conflict_summary">Turns off app profiles, they both pick the profile</string>
+    <string name="app_profile_conflict_summary">Turns off per-device memory, they both pick the profile</string>
+
     <!-- Per-app profiles -->
     <string name="app_profiles_title">App profiles</string>
     <string name="app_profiles_subtitle">Choose a Dolby profile for each app</string>
