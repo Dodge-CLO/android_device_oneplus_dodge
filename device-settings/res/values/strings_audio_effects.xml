@@ -68,6 +68,10 @@
     <string name="dolby_preset_metal">Metal</string>
     <string name="dolby_preset_acoustic">Acoustic</string>
 
+    <!-- Communication bypass -->
+    <string name="dolby_call_bypass_title">Pause Dolby during calls</string>
+    <string name="dolby_call_bypass_summary">Calls and VoIP keep their own processing, and media sounds the same afterwards</string>
+
     <!-- Per-device state memory -->
     <string name="device_state_memory_title">Per-device audio memory</string>
     <string name="device_state_memory_summary">Remember Dolby settings for each audio device (headphones, speakers, Bluetooth)</string>
