@@ -32,6 +32,9 @@ object AudioEffects {
     private const val KEY_MODE = "mode"
     private const val KEY_LAST_OTHER_MODE = "last_other_mode"
     private const val REAPPLY_DELAY_MS = 500L
+    private const val KEY_CALL_BYPASS = "call_bypass"
+    private const val COMMUNICATION_RESTORE_DELAY_MS = 8_000L
+    private const val COMMUNICATION_RESTORE_RETRY_MS = 1_000L
     private const val RETRY_DELAY_MS = 3000L
     private const val MAX_RETRIES = 10
     private var retries = 0
@@ -133,6 +136,10 @@ object AudioEffects {
             }
         }, handler)
         // A restarted audioserver drops every effect, including the global DAP.
+        am.addOnModeChangedListener({ handler.post(it) }) { mode ->
+            updateCommunicationBypass(app, mode)
+        }
+        updateCommunicationBypass(app)
         am.setAudioServerStateCallback({ handler.post(it) }, object : AudioManager.AudioServerStateCallback() {
             override fun onAudioServerUp() {
                 scheduleReapply(deviceChanged = true)
@@ -150,6 +157,44 @@ object AudioEffects {
     }
 
     private var pendingDeviceChange = false
+
+    /** Bypass Dolby during calls and VoIP, so the speaker is not left quieter afterwards. */
+    fun isCallBypassEnabled(context: Context) = prefs(context).getBoolean(KEY_CALL_BYPASS, true)
+
+    fun setCallBypassEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_CALL_BYPASS, enabled).apply()
+        handler.post { updateCommunicationBypass(context.applicationContext) }
+    }
+
+    private fun isCommunicationMode(mode: Int) =
+        mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_IN_CALL
+
+    private val restoreAfterCommunication = object : Runnable {
+        override fun run() {
+            val app = appContext ?: return
+            val am = app.getSystemService(AudioManager::class.java)
+            if (am.mode != AudioManager.MODE_NORMAL) {
+                handler.postDelayed(this, COMMUNICATION_RESTORE_RETRY_MS)
+                return
+            }
+            Log.d(TAG, "Communication route settle window ended, restoring Dolby state")
+            DolbyController.get(app).setCommunicationBypass(false)
+            scheduleReapply(deviceChanged = true)
+        }
+    }
+
+    private fun updateCommunicationBypass(app: Context, mode: Int? = null) {
+        val am = app.getSystemService(AudioManager::class.java)
+        val current = mode ?: am.mode
+        val dolby = DolbyController.get(app)
+        handler.removeCallbacks(restoreAfterCommunication)
+        when {
+            !isCallBypassEnabled(app) -> dolby.setCommunicationBypass(false)
+            isCommunicationMode(current) -> dolby.setCommunicationBypass(true)
+            current == AudioManager.MODE_NORMAL && dolby.communicationBypass ->
+                handler.postDelayed(restoreAfterCommunication, COMMUNICATION_RESTORE_DELAY_MS)
+        }
+    }
 
     /** Re-applies the stored mode soon, for example after the DAP lost its control. */
     fun requestReapply() = scheduleReapply()
@@ -181,6 +226,10 @@ object AudioEffects {
         val app = appContext ?: return
         val deviceChanged = pendingDeviceChange
         pendingDeviceChange = false
+        if (DolbyController.get(app).communicationBypass) {
+            if (deviceChanged) pendingDeviceChange = true
+            return
+        }
         if (deviceChanged) deviceMemory(app).onOutputChanged()
         when (getMode(app)) {
             MODE_DOLBY -> {

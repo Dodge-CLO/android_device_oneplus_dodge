@@ -85,6 +85,17 @@ class DolbyController private constructor(context: Context) {
 
     @Volatile private var profileOverride: Int? = null
 
+    /** Dolby is bypassed during calls without changing the stored on/off state. */
+    @Volatile var communicationBypass = false
+        private set
+
+    fun setCommunicationBypass(active: Boolean) {
+        if (active == communicationBypass) return
+        communicationBypass = active
+        Log.d(TAG, "Communication bypass active: $active")
+        withEffect(Unit) { it.dsOn = isEnabled() && !active }
+    }
+
     /** Plays [profile] instead of the user's own one until cleared (per-app profiles). */
     fun setProfileOverride(profile: Int?) {
         if (profile == profileOverride) return
@@ -101,7 +112,7 @@ class DolbyController private constructor(context: Context) {
         try {
             e.profile = profile
             applyProfile(e, profile)
-            e.dsOn = prefs.getBoolean(KEY_ENABLED, false)
+            e.dsOn = prefs.getBoolean(KEY_ENABLED, false) && !communicationBypass
         } catch (ex: RuntimeException) {
             Log.e(TAG, "Failed to restore Dolby state", ex)
         }
@@ -164,7 +175,7 @@ class DolbyController private constructor(context: Context) {
 
     fun setEnabled(on: Boolean) {
         prefs.edit().putBoolean(KEY_ENABLED, on).apply()
-        withEffect(Unit) { it.dsOn = on }
+        withEffect(Unit) { it.dsOn = on && !communicationBypass }
     }
 
     /** The profile playing: an app's profile while one applies, else the user's own. */
