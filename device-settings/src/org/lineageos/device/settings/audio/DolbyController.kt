@@ -87,37 +87,26 @@ class DolbyController private constructor(context: Context) {
         }
     }
 
+    /** Pushes the settings the user changed in [profile]; the others keep the tuning's values. */
     private fun applyProfile(e: DolbyAudioEffect, profile: Int) {
         val p = profilePrefs(profile)
-        if (!p.contains(KEY_IEQ)) return // never changed: keep the engine's profile defaults
-        e.setDapParameter(DsParam.IEQ_PRESET, p.getInt(KEY_IEQ, 0), profile)
-        e.setDapParameter(DsParam.HEADPHONE_VIRTUALIZER, p.getBoolean(KEY_HP_VIRT, false), profile)
-        e.setDapParameter(DsParam.SPEAKER_VIRTUALIZER, p.getBoolean(KEY_SPK_VIRT, false), profile)
-        e.setDapParameter(DsParam.STEREO_WIDENING_AMOUNT, p.getInt(KEY_WIDENING, 32), profile)
-        e.setDapParameter(DsParam.DIALOGUE_ENHANCER_ENABLE, p.getBoolean(KEY_DIALOGUE, false), profile)
-        e.setDapParameter(DsParam.DIALOGUE_ENHANCER_AMOUNT, p.getInt(KEY_DIALOGUE_AMOUNT, 6), profile)
-        e.setDapParameter(DsParam.BASS_ENHANCER_ENABLE, p.getBoolean(KEY_BASS, false), profile)
-        e.setDapParameter(DsParam.VOLUME_LEVELER_ENABLE, p.getBoolean(KEY_LEVELER, false), profile)
+        fun int(key: String, param: DsParam) {
+            if (p.contains(key)) e.setDapParameter(param, p.getInt(key, 0), profile)
+        }
+        fun bool(key: String, param: DsParam) {
+            if (p.contains(key)) e.setDapParameter(param, p.getBoolean(key, false), profile)
+        }
+        int(KEY_IEQ, DsParam.IEQ_PRESET)
+        bool(KEY_HP_VIRT, DsParam.HEADPHONE_VIRTUALIZER)
+        bool(KEY_SPK_VIRT, DsParam.SPEAKER_VIRTUALIZER)
+        int(KEY_WIDENING, DsParam.STEREO_WIDENING_AMOUNT)
+        bool(KEY_DIALOGUE, DsParam.DIALOGUE_ENHANCER_ENABLE)
+        int(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT)
+        bool(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE)
+        bool(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE)
         p.getString(KEY_GEQ, null)?.split(",")?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == GEQ_BANDS }
             ?.let { e.setDapParameter(DsParam.GEQ_BAND_GAINS, it.toIntArray(), profile) }
-    }
-
-    /** Persists every current engine value of [profile] so it survives effect recreation. */
-    private fun snapshot(e: DolbyAudioEffect, profile: Int) {
-        val p = profilePrefs(profile)
-        if (p.contains(KEY_IEQ)) return
-        p.edit()
-            .putInt(KEY_IEQ, e.getDapParameter(DsParam.IEQ_PRESET, profile)[0])
-            .putBoolean(KEY_HP_VIRT, e.getDapParameter(DsParam.HEADPHONE_VIRTUALIZER, profile)[0] == 1)
-            .putBoolean(KEY_SPK_VIRT, e.getDapParameter(DsParam.SPEAKER_VIRTUALIZER, profile)[0] == 1)
-            .putInt(KEY_WIDENING, e.getDapParameter(DsParam.STEREO_WIDENING_AMOUNT, profile)[0])
-            .putBoolean(KEY_DIALOGUE, e.getDapParameter(DsParam.DIALOGUE_ENHANCER_ENABLE, profile)[0] == 1)
-            .putInt(KEY_DIALOGUE_AMOUNT, e.getDapParameter(DsParam.DIALOGUE_ENHANCER_AMOUNT, profile)[0])
-            .putBoolean(KEY_BASS, e.getDapParameter(DsParam.BASS_ENHANCER_ENABLE, profile)[0] == 1)
-            .putBoolean(KEY_LEVELER, e.getDapParameter(DsParam.VOLUME_LEVELER_ENABLE, profile)[0] == 1)
-            .putString(KEY_GEQ, e.getDapParameter(DsParam.GEQ_BAND_GAINS, profile).joinToString(","))
-            .apply()
     }
 
     fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
@@ -139,20 +128,14 @@ class DolbyController private constructor(context: Context) {
 
     private fun setParam(key: String, param: DsParam, value: Int) {
         val profile = getProfile()
-        withEffect(Unit) {
-            snapshot(it, profile)
-            it.setDapParameter(param, value, profile)
-        }
         profilePrefs(profile).edit().putInt(key, value).apply()
+        withEffect(Unit) { it.setDapParameter(param, value, profile) }
     }
 
     private fun setParam(key: String, param: DsParam, value: Boolean) {
         val profile = getProfile()
-        withEffect(Unit) {
-            snapshot(it, profile)
-            it.setDapParameter(param, value, profile)
-        }
         profilePrefs(profile).edit().putBoolean(key, value).apply()
+        withEffect(Unit) { it.setDapParameter(param, value, profile) }
     }
 
     private fun readInt(key: String, param: DsParam, default: Int): Int {
@@ -198,11 +181,8 @@ class DolbyController private constructor(context: Context) {
     fun setGeq(gains: IntArray) {
         if (gains.size != GEQ_BANDS) return
         val profile = getProfile()
-        withEffect(Unit) {
-            snapshot(it, profile)
-            it.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile)
-        }
         profilePrefs(profile).edit().putString(KEY_GEQ, gains.joinToString(",")).apply()
+        withEffect(Unit) { it.setDapParameter(DsParam.GEQ_BAND_GAINS, gains, profile) }
     }
 
     /** The ten shown bands are every other engine band. */
