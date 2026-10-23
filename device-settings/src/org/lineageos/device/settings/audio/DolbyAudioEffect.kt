@@ -29,8 +29,10 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
     var dsOn: Boolean
         get() = getIntParam(EFFECT_PARAM_ENABLE) == 1
         set(value) {
+            if (value && (!hasControl() || !enabled)) {
+                checkStatus(setEnabled(true))
+            }
             setIntParam(EFFECT_PARAM_ENABLE, if (value) 1 else 0)
-            enabled = value
         }
 
     var profile: Int
