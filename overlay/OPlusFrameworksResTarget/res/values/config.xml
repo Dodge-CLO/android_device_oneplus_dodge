@@ -105,4 +105,8 @@
     <string-array name="config_deviceKeyHandlerClasses" translatable="false">
         <item>org.lineageos.settings.device.KeyHandler</item>
     </string-array>
+
+    <!-- Screen-off gestures go to the KeyHandler -->
+    <bool name="config_enableKeyHandler">true</bool>
+
 </resources>
