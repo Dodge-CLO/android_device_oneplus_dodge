@@ -68,6 +68,18 @@
     <string name="dolby_preset_metal">Metal</string>
     <string name="dolby_preset_acoustic">Acoustic</string>
 
+    <!-- AutoEQ -->
+    <string name="dolby_autoeq_title">Apply AutoEQ Profile</string>
+    <string name="dolby_autoeq_summary">Correct the sound of your headphone model</string>
+    <string name="dolby_autoeq_applied">Applied AutoEQ for %1$s</string>
+    <string name="dolby_autoeq_failed">Failed to download profile for %1$s</string>
+    <string name="dolby_autoeq_preset_name">AutoEQ: %1$s</string>
+    <string name="dolby_autoeq_search_hint">Search 8,000+ profiles...</string>
+    <string name="dolby_autoeq_currently_applied">Currently Applied</string>
+    <string name="dolby_autoeq_loading">Loading the headphone list…</string>
+    <string name="dolby_autoeq_no_results">No matching headphone profiles found</string>
+    <string name="dolby_autoeq_results_count">%1$d profiles</string>
+
     <!-- Communication bypass -->
     <string name="dolby_call_bypass_title">Pause Dolby during calls</string>
     <string name="dolby_call_bypass_summary">Calls and VoIP keep their own processing, and media sounds the same afterwards</string>
