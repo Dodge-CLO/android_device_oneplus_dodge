@@ -31,6 +31,7 @@ import org.lineageos.device.settings.display.AodBrightnessController;
 import org.lineageos.device.settings.display.DisplayModeController;
 import org.lineageos.device.settings.display.HbmController;
 import org.lineageos.device.settings.display.PwmController;
+import org.lineageos.device.settings.audio.AudioEffects;
 import org.lineageos.device.settings.display.SunlightBoostController;
 import org.lineageos.device.settings.fastcharge.FastChargeController;
 import org.lineageos.device.settings.utils.FileUtils;
@@ -47,6 +48,14 @@ public class DeviceSettingsService extends Service {
 
         // Initialize all subsystems
         initializeSubsystems();
+
+        // Enforce the chosen sound enhancement
+        try {
+            AudioEffects.INSTANCE.apply(this);
+            AudioEffects.INSTANCE.startMonitoring(this);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Failed to apply audio effects", e);
+        }
 
         // Register receivers for screen and power events
         registerReceivers();
