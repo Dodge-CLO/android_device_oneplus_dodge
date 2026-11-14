@@ -50,7 +50,6 @@ bool propIsOff(const char* name) {
 
 bool gTrace = false;
 bool swapListed(int32_t width, int32_t height);
-bool listed(const char* prop, const char* fallback, const char* want);
 
 std::atomic<int64_t> gPortraitNs{0};
 
@@ -89,12 +88,6 @@ long wrapYuv2Rgba(void* planes, void* info) {
     }
     if (mode == kModePortrait && ((width == 962 && height == 1280) || (width == 1280 && height == 962))) {
         if (gTrace) ALOGI("quick bitmap: portrait %dx%d kept", width, height);
-        return gRealYuv2Rgba(planes, info);
-    }
-    char modeName[16];
-    snprintf(modeName, sizeof(modeName), "%d", mode);
-    if (listed("debug.apsfixup.rgbkeep", "", modeName)) {
-        if (gTrace) ALOGI("quick bitmap: mode %d %dx%d kept", mode, width, height);
         return gRealYuv2Rgba(planes, info);
     }
     if (gTrace) ALOGI("quick bitmap: mode %d, swapping the chroma of a %dx%d frame", mode, width, height);
