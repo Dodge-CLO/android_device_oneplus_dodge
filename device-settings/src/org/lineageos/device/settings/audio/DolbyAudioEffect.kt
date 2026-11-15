@@ -7,6 +7,7 @@
 package org.lineageos.device.settings.audio
 
 import android.media.audiofx.AudioEffect
+import android.util.Log
 import java.util.UUID
 
 /** Dolby DAP engine (libswdap.so) on the global output mix. */
@@ -32,6 +33,7 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
             if (value && (!hasControl() || !enabled)) {
                 checkStatus(setEnabled(true))
             }
+            setBypass(!value)
             setIntParam(EFFECT_PARAM_ENABLE, if (value) 1 else 0)
         }
 
@@ -84,11 +86,26 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         return byteArrayToInt32Array(buf, param.length)
     }
 
+    fun setBypass(bypass: Boolean) {
+        try {
+            val buf = ByteArray(16)
+            int32ToByteArray(4, buf, 0)
+            int32ToByteArray(4, buf, 4)
+            int32ToByteArray(EFFECT_PARAM_SET_BYPASS, buf, 8)
+            int32ToByteArray(if (bypass) 1 else 0, buf, 12)
+            checkStatus(setParameter(EFFECT_PARAM_CPDP_VALUES, buf))
+        } catch (e: Exception) {
+            Log.d(TAG, "setBypass failed or unsupported on this HAL: ${e.message}")
+        }
+    }
+
     companion object {
+        private const val TAG = "DolbyAudioEffect"
         private val EFFECT_TYPE_DAP = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
 
         private const val EFFECT_PARAM_ENABLE = 0
         private const val EFFECT_PARAM_CPDP_VALUES = 5
+        private const val EFFECT_PARAM_SET_BYPASS = 18
         private const val EFFECT_PARAM_PROFILE = 0xA000000
         private const val EFFECT_PARAM_SET_PROFILE_PARAMETER = 0x1000000
         private const val EFFECT_PARAM_GET_PROFILE_PARAMETER = 0x1000005
