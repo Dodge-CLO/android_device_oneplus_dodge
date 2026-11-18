@@ -17,6 +17,10 @@ TARGET_OTA_ASSERT_DEVICE := OP5D55L1
 # Display
 TARGET_SCREEN_DENSITY := 560
 
+# Kernel
+# Rust Binder
+BOARD_KERNEL_CMDLINE += binder.impl=rust
+
 # Properties
 TARGET_ODM_PROP += $(DEVICE_PATH)/properties/odm.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/properties/product.prop
