@@ -201,4 +201,6 @@
     <!-- Screen-off gestures go to the KeyHandler -->
     <bool name="config_enableKeyHandler">true</bool>
 
+    <!-- O-Haptics: stock OxygenOS waveform for each haptic feedback constant -->
+    <string name="config_hapticFeedbackCustomizationFile" translatable="false">/vendor/etc/haptic_feedback_customization.xml</string>
 </resources>
