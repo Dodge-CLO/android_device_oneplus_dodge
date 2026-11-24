@@ -137,13 +137,22 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.euicc.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.hardware.telephony.euicc.xml
 
 # Vibrator
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/vibrator/haptic_feedback_customization.xml:$(TARGET_COPY_OUT_VENDOR)/etc/haptic_feedback_customization.xml
+
+# O-Haptics: sm8750-common QTI HAL + dodge effect lib, which plays the stock OOS waveforms
+# from /odm/etc/vibrator. Set from DeviceSettings > O-Haptics:
+#   persist.sys.haptic_profile         crisp (default, stock def_style) | gentle (soft_style) | richtap
+#   persist.sys.haptic_touch_strength  800..2400, default 2000 (touch haptics)
+#   persist.sys.haptic_vib_strength    700..2400, default 2400 (calls, notifications, alarms)
+# haptic_feedback_customization.xml maps HapticFeedbackConstants to the stock waveforms.
 $(call soong_config_set,qti_vibrator,effect_lib,libqtivibratoreffect.oplus.dodge)
 
 PRODUCT_PACKAGES += \
     libqtivibratoreffect.oplus.dodge
 
 PRODUCT_PRODUCT_PROPERTIES += \
-    persist.sys.haptic_profile=op13crisp
+    persist.sys.haptic_profile=crisp
 
 # COS cloud AI (Gallery) builds its request headers from these
 PRODUCT_PRODUCT_PROPERTIES += \
