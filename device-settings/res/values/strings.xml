@@ -71,6 +71,8 @@
     <string name="haptic_style_crisp">Crisp</string>
     <string name="haptic_style_gentle">Gentle</string>
     <string name="haptic_style_richtap">RichTap</string>
+    <string name="haptic_strength_light">Light</string>
+    <string name="haptic_strength_strong">Strong</string>
     <string name="keyboard_haptics_title">Keypresses</string>
     <string name="keyboard_haptics_summary">Vibrate when typing on the keyboard</string>
     <string name="vibration_intensity_title">Vibration intensity</string>
