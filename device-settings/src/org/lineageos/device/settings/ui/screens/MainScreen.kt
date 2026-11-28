@@ -16,7 +16,6 @@
  */
 package org.lineageos.device.settings.ui.screens
 
-import android.os.SystemProperties
 import android.util.Log
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import org.lineageos.device.settings.display.HbmController
 import org.lineageos.device.settings.display.PwmController
 import org.lineageos.device.settings.display.SunlightBoostController
 import org.lineageos.device.settings.fastcharge.FastChargeController
+import org.lineageos.device.settings.haptics.OHapticsController
 import org.lineageos.device.settings.ui.IconListPreference
 import org.lineageos.device.settings.ui.OnResume
 import org.lineageos.device.settings.ui.PrefIcon
@@ -56,6 +56,7 @@ private const val KEY_SHOW_HBM_WARNING = "hbm_warning"
 fun MainScreen(
     contentPadding: PaddingValues,
     onOpenBypass: () -> Unit,
+    onOpenOHaptics: () -> Unit,
 ) {
     val context = LocalContext.current
     val prefs = remember { defaultPrefs(context) }
@@ -115,11 +116,17 @@ fun MainScreen(
     var aodMode by remember { mutableStateOf(aodController.mode) }
     var fastOn by remember { mutableStateOf(fastCharge.isFastChargingEnabled) }
     var nightOn by remember { mutableStateOf(fastCharge.isNightModeEnabled) }
-    var hapticProfile by remember {
-        mutableStateOf(
-            SystemProperties.get(Constants.PROP_HAPTIC_PROFILE, Constants.HAPTIC_PROFILE_DEFAULT)
-        )
+    val haptics = remember { OHapticsController(context) }
+    fun hapticsSummary(): String {
+        if (!haptics.isSystemHapticsEnabled) {
+            return context.getString(R.string.ohaptics_entry_summary_off)
+        }
+        val style = arrayOptions(context, R.array.haptic_style_entries, R.array.haptic_style_values)
+            .firstOrNull { it.first == OHapticsController.getStyle() }?.second.orEmpty()
+        return context.getString(R.string.ohaptics_entry_summary_on, style)
     }
+    var ohapticsSummary by remember { mutableStateOf(hapticsSummary()) }
+    OnResume { ohapticsSummary = hapticsSummary() }
     var showHbmWarning by remember { mutableStateOf(false) }
     var pickingSliderApp by remember { mutableStateOf<String?>(null) }
 
@@ -360,22 +367,13 @@ fun MainScreen(
             }
         }
 
-        PreferenceGroup(title = stringResource(R.string.vibration_category_title)) {
+        PreferenceGroup(title = stringResource(R.string.haptics_category_title)) {
             item {
-                IconListPreference(
-                    title = stringResource(R.string.haptic_profile_title),
-                    options = arrayOptions(
-                        context,
-                        R.array.haptic_profile_entries,
-                        R.array.haptic_profile_values,
-                    ),
-                    value = hapticProfile,
-                    onValueChange = { profile ->
-                        SystemProperties.set(Constants.PROP_HAPTIC_PROFILE, profile)
-                        hapticProfile = profile
-                        Log.i(TAG, "Haptic profile set to $profile")
-                    },
-                    icon = R.drawable.ic_vibration,
+                ClickablePreference(
+                    title = stringResource(R.string.ohaptics_title),
+                    summary = ohapticsSummary,
+                    customIcon = { PrefIcon(R.drawable.ic_vibration) },
+                    onClick = onOpenOHaptics,
                 )
             }
         }

@@ -35,6 +35,7 @@ import org.lineageos.device.settings.display.PwmController;
 import org.lineageos.device.settings.audio.AudioEffects;
 import org.lineageos.device.settings.display.SunlightBoostController;
 import org.lineageos.device.settings.fastcharge.FastChargeController;
+import org.lineageos.device.settings.haptics.OHapticsController;
 import org.lineageos.device.settings.utils.FileUtils;
 
 public class DeviceSettingsService extends Service {
@@ -93,6 +94,15 @@ public class DeviceSettingsService extends Service {
         initializeHbm();
         initializeSunlightBoost();
         initializeAodBrightness();
+        initializeHaptics();
+    }
+
+    private void initializeHaptics() {
+        try {
+            OHapticsController.migrateLegacyProfile();
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to migrate haptic profile", e);
+        }
     }
 
     private void initializeAodBrightness() {
