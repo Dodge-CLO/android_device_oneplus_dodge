@@ -18,12 +18,14 @@ import androidx.navigation.compose.rememberNavController
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.ui.screens.BypassChargingScreen
 import org.lineageos.device.settings.ui.screens.MainScreen
+import org.lineageos.device.settings.ui.screens.OHapticsScreen
 import org.lineageos.device.settings.ui.screens.AudioEffectsScreen
 
 enum class DeviceSettingsDest(val route: String) {
     Main("main"),
     Bypass("bypass"),
     Oreality("oreality"),
+    OHaptics("ohaptics"),
 }
 
 @Composable
@@ -38,9 +40,11 @@ fun DeviceSettingsApp(
         if (!navController.popBackStack()) onFinish()
     }
     DeviceSettingsScaffold(
-        title = if (route == DeviceSettingsDest.Oreality.route) {
-            stringResource(R.string.audio_effects_title)
-        } else null,
+        title = when (route) {
+            DeviceSettingsDest.Oreality.route -> stringResource(R.string.audio_effects_title)
+            DeviceSettingsDest.OHaptics.route -> stringResource(R.string.ohaptics_title)
+            else -> null
+        },
         onBack = {
             if (!navController.popBackStack()) onFinish()
         },
@@ -54,6 +58,7 @@ fun DeviceSettingsApp(
                 MainScreen(
                     contentPadding = padding,
                     onOpenBypass = { navController.navigate(DeviceSettingsDest.Bypass.route) },
+                    onOpenOHaptics = { navController.navigate(DeviceSettingsDest.OHaptics.route) },
                 )
             }
             composable(DeviceSettingsDest.Bypass.route) {
@@ -61,6 +66,9 @@ fun DeviceSettingsApp(
             }
             composable(DeviceSettingsDest.Oreality.route) {
                 AudioEffectsScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.OHaptics.route) {
+                OHapticsScreen(contentPadding = padding)
             }
         }
     }
