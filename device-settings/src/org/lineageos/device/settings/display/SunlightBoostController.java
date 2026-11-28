@@ -2,12 +2,7 @@
  * SPDX-FileCopyrightText: 2026 AlphaDroid
  * SPDX-License-Identifier: Apache-2.0
  *
- * Automatic sunlight brightness boost, mirroring stock OOS behavior: the stock
- * hbm_lux_table for this panel enters its HBM brightness bands at 40000 lux and
- * exits at 20000 lux. The backlight path tops out at ~798 nits (level 4094), so
- * the boost drives the oplus hbm_max interface (DSI_CMD_HBM_MAX = DBV 4333,
- * ~1118 nits full-white on AA569) through HbmController, which also pins the
- * refresh rate and parks auto-brightness while the panel is latched.
+ * Automatic sunlight brightness boost through the oplus hbm_max interface.
  */
 
 package org.lineageos.device.settings.display;
@@ -36,9 +31,9 @@ public class SunlightBoostController {
 
     private static final String TAG = "SunlightBoostController";
 
-    /** Stock hbm_lux_table id 31 first band: enter 40000 lux, exit 20000 lux */
-    private static final float ENTER_LUX = 40000f;
-    private static final float EXIT_LUX = 20000f;
+    /** Stock enters at 40000 lux */
+    private static final float ENTER_LUX = 25000f;
+    private static final float EXIT_LUX = 15000f;
     /** Sustained-condition debounce so a camera flash or a shadow doesn't flap the panel */
     private static final long ENTER_DEBOUNCE_MS = 2000;
     private static final long EXIT_DEBOUNCE_MS = 5000;
