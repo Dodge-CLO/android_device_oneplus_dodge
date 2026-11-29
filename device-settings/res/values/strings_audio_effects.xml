@@ -101,6 +101,9 @@
 
     <!-- Communication bypass -->
     <string name="dolby_call_bypass_title">Pause Dolby during calls</string>
+    <string name="calls_title">Calls</string>
+    <string name="voice_isolation_title">Voice isolation</string>
+    <string name="voice_isolation_summary">Cut background noise from your mic on calls, like stock\'s vocal prominence. Works on the earpiece and speaker</string>
     <string name="dolby_call_bypass_summary">Calls and VoIP keep their own processing, and media sounds the same afterwards</string>
 
     <!-- Per-device state memory -->

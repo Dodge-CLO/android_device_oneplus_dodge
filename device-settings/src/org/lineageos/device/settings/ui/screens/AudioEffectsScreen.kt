@@ -11,6 +11,8 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.IBinder
 import android.os.RemoteException
+import android.os.SystemProperties
+import android.provider.Settings
 import android.util.Log
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -82,6 +84,39 @@ fun AudioEffectsScreen(
                 onOpenEqualizer = onOpenDolbyEqualizer,
                 onOpenAutoEq = onOpenDolbyAutoEq,
                 onOpenAppProfiles = onOpenDolbyAppProfiles,
+            )
+        }
+        CallsControls()
+    }
+}
+
+// ----- Calls -----
+
+private const val VOICE_ISOLATION_PROP = "ro.oplus.audio.voice_isolation"
+private const val VOICE_ISOLATION_SETTING = "penguin_voice_isolation"
+
+@Composable
+private fun ColumnScope.CallsControls() {
+    if (!SystemProperties.getBoolean(VOICE_ISOLATION_PROP, false)) return
+    val context = LocalContext.current
+    fun read() = Settings.Secure.getInt(context.contentResolver, VOICE_ISOLATION_SETTING, 0) == 1
+    var voiceIsolation by remember { mutableStateOf(read()) }
+    // The Quick Settings tile switches the same setting.
+    OnResume { voiceIsolation = read() }
+    PreferenceGroup(title = stringResource(R.string.calls_title)) {
+        item {
+            SwitchPreference(
+                title = stringResource(R.string.voice_isolation_title),
+                summary = stringResource(R.string.voice_isolation_summary),
+                checked = voiceIsolation,
+                onCheckedChange = {
+                    voiceIsolation = it
+                    Settings.Secure.putInt(
+                        context.contentResolver,
+                        VOICE_ISOLATION_SETTING,
+                        if (it) 1 else 0,
+                    )
+                },
             )
         }
     }
