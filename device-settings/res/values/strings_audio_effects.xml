@@ -56,4 +56,28 @@
     <string name="dolby_preset_electronic">Electronic</string>
     <string name="dolby_preset_metal">Metal</string>
     <string name="dolby_preset_acoustic">Acoustic</string>
+
+    <!-- Dolby live status -->
+    <string name="dolby_status_title">Live status</string>
+    <string name="dolby_status_processing">Dolby is processing</string>
+    <string name="dolby_status_idle">Ready, nothing is playing</string>
+    <string name="dolby_status_not_on_output">Playing, but not through Dolby</string>
+    <string name="dolby_status_no_effect">Dolby engine is not loaded</string>
+    <string name="dolby_status_no_control">Another app holds the Dolby engine</string>
+    <string name="dolby_status_bypassed">Dolby is bypassed</string>
+    <string name="dolby_status_nothing_playing">No app is playing audio</string>
+    <string name="dolby_status_outputs">Outputs</string>
+    <string name="dolby_status_no_outputs">No output is active</string>
+    <string name="dolby_status_output_dolby">Dolby</string>
+    <string name="dolby_status_output_bypass">not processed</string>
+    <string name="dolby_status_engine">Engine</string>
+    <string name="dolby_status_engine_running">%1$s, Dolby service running</string>
+    <string name="dolby_status_engine_down">%1$s, Dolby service not running</string>
+    <string name="dolby_device_speaker">Speaker</string>
+    <string name="dolby_device_wired">Wired headphones</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_ble">Bluetooth LE</string>
+    <string name="dolby_device_usb">USB audio</string>
+    <string name="dolby_device_earpiece">Earpiece</string>
+    <string name="dolby_device_other">Other</string>
 </resources>
