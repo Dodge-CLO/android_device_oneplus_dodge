@@ -26,7 +26,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
         <!-- OPLUS SPATIALIZER END -->
         <!-- O-Reality (OPlus AudioX), global output-mix effect driven by AudioEffectCenter -->
         <library name="oplus_audiox_sw" path="libOplusAudioxAidl.so"/>
-        <!-- Dolby DAP: legacy libswdap.so behind the libswdapaidl adapter -->
+        <!-- Dolby DAP -->
         <library name="dap" path="libswdapaidl.so"/>
     </libraries>
 

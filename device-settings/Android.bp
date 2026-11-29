@@ -18,6 +18,7 @@ android_app {
     system_ext_specific: true,
     privileged: true,
     init_rc: ["init.device.settings.rc"],
+    overrides: ["XiaomiDolby"],
 
     static_libs: [
         "ax_compose",
