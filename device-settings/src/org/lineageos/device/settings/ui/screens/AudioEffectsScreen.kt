@@ -31,6 +31,12 @@ import com.oplus.audio.effectcenter.IOplusEffectService
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.audio.AudioEffects
 import org.lineageos.device.settings.audio.DolbyController
+import org.lineageos.device.settings.audio.DolbyStatus
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.lineageos.device.settings.ui.appLabel
 import org.lineageos.device.settings.ui.CustomSeekBar
 import org.lineageos.device.settings.ui.IconListPreference
 import org.lineageos.device.settings.ui.OnResume
@@ -247,6 +253,78 @@ private fun ColumnScope.OrealityControls() {
 private const val DOLBY_EQ_STEP = 10 // engine gains are tenths of a dB
 private const val DOLBY_EQ_MAX_DB = 15
 
+/** What the engine is doing now, refreshed every second while the screen is shown. */
+@Composable
+private fun ColumnScope.DolbyLiveStatus() {
+    val context = LocalContext.current
+    var status by remember { mutableStateOf<DolbyStatus.Snapshot?>(null) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            status = withContext(Dispatchers.IO) { DolbyStatus.read(context) }
+            delay(1000)
+        }
+    }
+    val s = status ?: return
+    val pm = context.packageManager
+    val apps = s.playingUids
+        .flatMap { uid -> pm.getPackagesForUid(uid)?.take(1) ?: emptyList() }
+        .map { appLabel(context, it) }
+        .distinct()
+    val processing = when {
+        !s.effect.exists -> stringResource(R.string.dolby_status_no_effect)
+        !s.effect.hasControl -> stringResource(R.string.dolby_status_no_control)
+        !s.effect.on -> stringResource(R.string.dolby_status_bypassed)
+        s.processed.isNotEmpty() -> stringResource(R.string.dolby_status_processing)
+        s.playing.isNotEmpty() -> stringResource(R.string.dolby_status_not_on_output)
+        else -> stringResource(R.string.dolby_status_idle)
+    }
+    val playing = if (apps.isEmpty()) stringResource(R.string.dolby_status_nothing_playing)
+        else apps.joinToString(", ")
+    val viaDolby = stringResource(R.string.dolby_status_output_dolby)
+    val bypass = stringResource(R.string.dolby_status_output_bypass)
+    val noOutputs = stringResource(R.string.dolby_status_no_outputs)
+    val outputs = s.playing.joinToString("\n") { o ->
+        val devices = o.devices.joinToString(" + ") { friendlyDevice(context, it) }
+        "$devices · ${o.type.lowercase()} · ${if (o.dap) viaDolby else bypass}"
+    }.ifEmpty { noOutputs }
+    val engine = stringResource(
+        if (s.dmsRunning) R.string.dolby_status_engine_running else R.string.dolby_status_engine_down,
+        s.version.ifEmpty { "DAX3" },
+    )
+
+    PreferenceGroup(title = stringResource(R.string.dolby_status_title)) {
+        item {
+            ClickablePreference(title = processing, summary = playing, onClick = {})
+        }
+        item {
+            ClickablePreference(
+                title = stringResource(R.string.dolby_status_outputs),
+                summary = outputs,
+                onClick = {},
+            )
+        }
+        item {
+            ClickablePreference(
+                title = stringResource(R.string.dolby_status_engine),
+                summary = engine,
+                onClick = {},
+            )
+        }
+    }
+}
+
+private fun friendlyDevice(context: Context, device: String): String = context.getString(
+    when {
+        device == "SPEAKER" || device == "SPEAKER_SAFE" -> R.string.dolby_device_speaker
+        device.startsWith("WIRED") -> R.string.dolby_device_wired
+        device.startsWith("BLUETOOTH") -> R.string.dolby_device_bluetooth
+        device.startsWith("BLE") -> R.string.dolby_device_ble
+        device.startsWith("USB") -> R.string.dolby_device_usb
+        device == "EARPIECE" -> R.string.dolby_device_earpiece
+        else -> R.string.dolby_device_other
+    }
+)
+
 private fun formatFrequency(hz: Int): String =
     if (hz >= 1000) "%.1f kHz".format(hz / 1000f).replace(".0 ", " ") else "$hz Hz"
 
@@ -283,6 +361,8 @@ private fun ColumnScope.DolbyControls() {
     val bands = remember(revision) {
         mutableStateListOf<Int>().apply { dolby.getGeq10().forEach { add(it) } }
     }
+
+    DolbyLiveStatus()
 
     PreferenceGroup(title = stringResource(R.string.dolby_title)) {
         if (!available) {
