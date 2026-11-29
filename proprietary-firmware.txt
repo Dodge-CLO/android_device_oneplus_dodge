@@ -1,5 +1,5 @@
 ## All proprietary files from this list, unless pinned and noted otherwise,
-## are from OnePlus 13 (CPH2649_17.0.1.202(EX01)).
+## are from OnePlus 13 (CPH2653_11.H.05(EX01)).
 
 abl.img;AB
 aop.img;AB
@@ -31,5 +31,5 @@ xbl.img;AB
 xbl_config.img;AB
 xbl_ramdump.img;AB
 
-# Modem - pinned to OOS16 CPH2649_11.F.94
-modem.img;AB|f4efeba941e31c5661cb4d09db45784faa5d1ea4
+# Modem - pinned to OOS16 CPH2653_11.F.93
+modem.img;AB|7fbac5ab1d3dca2cb55fbd54d01fbf7bf5d738ea
