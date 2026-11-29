@@ -30,48 +30,59 @@ import com.android.axion.compose.preferences.SwitchPreference
 import com.oplus.audio.effectcenter.IOplusEffectService
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.audio.AudioEffects
-import org.lineageos.device.settings.audio.DolbyController
-import org.lineageos.device.settings.audio.DolbyStatus
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import org.lineageos.device.settings.ui.appLabel
 import org.lineageos.device.settings.ui.CustomSeekBar
 import org.lineageos.device.settings.ui.IconListPreference
 import org.lineageos.device.settings.ui.OnResume
 import org.lineageos.device.settings.ui.SettingsScroll
 import org.lineageos.device.settings.ui.arrayOptions
+import org.lineageos.device.settings.ui.dolby.Tile
+import org.lineageos.device.settings.ui.dolby.TilePicker
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 
 private const val TAG = "AudioEffectsScreen"
 
 @Composable
-fun AudioEffectsScreen(contentPadding: PaddingValues) {
+fun AudioEffectsScreen(
+    contentPadding: PaddingValues,
+    onOpenDolbyEqualizer: () -> Unit = {},
+    onOpenDolbyAutoEq: () -> Unit = {},
+    onOpenDolbyAppProfiles: () -> Unit = {},
+) {
     val context = LocalContext.current
     var mode by remember { mutableIntStateOf(AudioEffects.getMode(context)) }
     OnResume { mode = AudioEffects.getMode(context) }
-    val modeOptions = arrayOptions(
-        context, R.array.audio_effects_mode_entries, R.array.audio_effects_mode_values,
+    val modeTiles = listOf(
+        Tile(AudioEffects.MODE_OFF, stringResource(R.string.audio_effects_mode_off),
+            rememberVectorPainter(Icons.Rounded.Block)),
+        Tile(AudioEffects.MODE_OREALITY, stringResource(R.string.audio_effects_mode_oreality),
+            painterResource(R.drawable.ic_oreality)),
+        Tile(AudioEffects.MODE_DOLBY, stringResource(R.string.audio_effects_mode_dolby),
+            painterResource(R.drawable.ic_dolby_qs)),
     )
 
     SettingsScroll(contentPadding) {
-        PreferenceGroup(title = stringResource(R.string.audio_effects_title)) {
+        PreferenceGroup(title = stringResource(R.string.audio_effects_mode_title)) {
             item {
-                IconListPreference(
-                    title = stringResource(R.string.audio_effects_mode_title),
-                    options = modeOptions,
-                    value = mode.toString(),
-                    icon = R.drawable.ic_settings_device,
-                    onValueChange = { v ->
-                        mode = v.toInt()
-                        AudioEffects.setMode(context, mode)
+                TilePicker(
+                    tiles = modeTiles,
+                    selected = mode,
+                    onSelect = {
+                        mode = it
+                        AudioEffects.setMode(context, it)
                     },
                 )
             }
         }
         when (mode) {
             AudioEffects.MODE_OREALITY -> OrealityControls()
-            AudioEffects.MODE_DOLBY -> DolbyControls()
+            AudioEffects.MODE_DOLBY -> DolbyControls(
+                onOpenEqualizer = onOpenDolbyEqualizer,
+                onOpenAutoEq = onOpenDolbyAutoEq,
+                onOpenAppProfiles = onOpenDolbyAppProfiles,
+            )
         }
     }
 }
@@ -244,307 +255,6 @@ private fun ColumnScope.OrealityControls() {
                     )
                 }
             }
-        }
-    }
-}
-
-// ----- Dolby Atmos -----
-
-private const val DOLBY_EQ_STEP = 10 // engine gains are tenths of a dB
-private const val DOLBY_EQ_MAX_DB = 15
-
-/** What the engine is doing now, refreshed every second while the screen is shown. */
-@Composable
-private fun ColumnScope.DolbyLiveStatus() {
-    val context = LocalContext.current
-    var status by remember { mutableStateOf<DolbyStatus.Snapshot?>(null) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            status = withContext(Dispatchers.IO) { DolbyStatus.read(context) }
-            delay(1000)
-        }
-    }
-    val s = status ?: return
-    val pm = context.packageManager
-    val apps = s.playingUids
-        .flatMap { uid -> pm.getPackagesForUid(uid)?.take(1) ?: emptyList() }
-        .map { appLabel(context, it) }
-        .distinct()
-    val processing = when {
-        !s.effect.exists -> stringResource(R.string.dolby_status_no_effect)
-        !s.effect.hasControl -> stringResource(R.string.dolby_status_no_control)
-        !s.effect.on -> stringResource(R.string.dolby_status_bypassed)
-        s.processed.isNotEmpty() -> stringResource(R.string.dolby_status_processing)
-        s.playing.isNotEmpty() -> stringResource(R.string.dolby_status_not_on_output)
-        else -> stringResource(R.string.dolby_status_idle)
-    }
-    val playing = if (apps.isEmpty()) stringResource(R.string.dolby_status_nothing_playing)
-        else apps.joinToString(", ")
-    val viaDolby = stringResource(R.string.dolby_status_output_dolby)
-    val bypass = stringResource(R.string.dolby_status_output_bypass)
-    val noOutputs = stringResource(R.string.dolby_status_no_outputs)
-    val outputs = s.playing.joinToString("\n") { o ->
-        val devices = o.devices.joinToString(" + ") { friendlyDevice(context, it) }
-        "$devices · ${o.type.lowercase()} · ${if (o.dap) viaDolby else bypass}"
-    }.ifEmpty { noOutputs }
-    val engine = stringResource(
-        if (s.dmsRunning) R.string.dolby_status_engine_running else R.string.dolby_status_engine_down,
-        s.version.ifEmpty { "DAX3" },
-    )
-
-    PreferenceGroup(title = stringResource(R.string.dolby_status_title)) {
-        item {
-            ClickablePreference(title = processing, summary = playing, onClick = {})
-        }
-        item {
-            ClickablePreference(
-                title = stringResource(R.string.dolby_status_outputs),
-                summary = outputs,
-                onClick = {},
-            )
-        }
-        item {
-            ClickablePreference(
-                title = stringResource(R.string.dolby_status_engine),
-                summary = engine,
-                onClick = {},
-            )
-        }
-    }
-}
-
-private fun friendlyDevice(context: Context, device: String): String = context.getString(
-    when {
-        device == "SPEAKER" || device == "SPEAKER_SAFE" -> R.string.dolby_device_speaker
-        device.startsWith("WIRED") -> R.string.dolby_device_wired
-        device.startsWith("BLUETOOTH") -> R.string.dolby_device_bluetooth
-        device.startsWith("BLE") -> R.string.dolby_device_ble
-        device.startsWith("USB") -> R.string.dolby_device_usb
-        device == "EARPIECE" -> R.string.dolby_device_earpiece
-        else -> R.string.dolby_device_other
-    }
-)
-
-private fun formatFrequency(hz: Int): String =
-    if (hz >= 1000) "%.1f kHz".format(hz / 1000f).replace(".0 ", " ") else "$hz Hz"
-
-@Composable
-private fun ColumnScope.DolbyControls() {
-    val context = LocalContext.current
-    val dolby = remember { DolbyController.get(context) }
-    var available by remember { mutableStateOf(dolby.available) }
-    var profile by remember { mutableIntStateOf(dolby.getProfile()) }
-    // Bumped whenever the profile changes or is reset, so every control re-reads its value.
-    var revision by remember { mutableIntStateOf(0) }
-
-    OnResume {
-        available = dolby.available
-        profile = dolby.getProfile()
-        revision++
-    }
-
-    val profileOptions = arrayOptions(
-        context, R.array.dolby_profile_entries, R.array.dolby_profile_values,
-    )
-    val ieqOptions = arrayOptions(context, R.array.dolby_ieq_entries, R.array.dolby_ieq_values)
-    val presetNames = context.resources.getStringArray(R.array.dolby_preset_entries)
-
-    var ieq by remember(revision) { mutableIntStateOf(dolby.getIeq()) }
-    var dialogue by remember(revision) { mutableStateOf(dolby.getDialogue()) }
-    var dialogueAmount by remember(revision) { mutableIntStateOf(dolby.getDialogueAmount()) }
-    var bass by remember(revision) { mutableStateOf(dolby.getBass()) }
-    var leveler by remember(revision) { mutableStateOf(dolby.getVolumeLeveler()) }
-    var hpVirt by remember(revision) { mutableStateOf(dolby.getHeadphoneVirtualizer()) }
-    var spkVirt by remember(revision) { mutableStateOf(dolby.getSpeakerVirtualizer()) }
-    var widening by remember(revision) { mutableIntStateOf(dolby.getStereoWidening()) }
-    var presetIndex by remember(revision) { mutableIntStateOf(dolby.matchingPreset()) }
-    val bands = remember(revision) {
-        mutableStateListOf<Int>().apply { dolby.getGeq10().forEach { add(it) } }
-    }
-
-    DolbyLiveStatus()
-
-    PreferenceGroup(title = stringResource(R.string.dolby_title)) {
-        if (!available) {
-            item {
-                ClickablePreference(
-                    title = stringResource(R.string.dolby_unavailable),
-                    enabled = false,
-                    onClick = {},
-                )
-            }
-        }
-        item {
-            IconListPreference(
-                title = stringResource(R.string.dolby_profile_title),
-                options = profileOptions,
-                value = profile.toString(),
-                enabled = available,
-                icon = R.drawable.ic_settings_device,
-                onValueChange = { v ->
-                    profile = v.toInt()
-                    dolby.setProfile(profile)
-                    revision++
-                },
-            )
-        }
-        item {
-            IconListPreference(
-                title = stringResource(R.string.dolby_ieq_title),
-                options = ieqOptions,
-                value = ieq.toString(),
-                enabled = available,
-                icon = R.drawable.ic_settings_device,
-                onValueChange = { v ->
-                    ieq = v.toInt()
-                    dolby.setIeq(ieq)
-                },
-            )
-        }
-    }
-
-    PreferenceGroup(title = stringResource(R.string.dolby_sound_title)) {
-        item {
-            SwitchPreference(
-                title = stringResource(R.string.dolby_dialogue_title),
-                summary = stringResource(R.string.dolby_dialogue_summary),
-                checked = dialogue,
-                enabled = available,
-                onCheckedChange = {
-                    dialogue = it
-                    dolby.setDialogue(it)
-                },
-            )
-        }
-        if (dialogue) {
-            item {
-                CustomSeekBar(
-                    title = stringResource(R.string.dolby_dialogue_amount_title),
-                    value = dialogueAmount,
-                    min = 1,
-                    max = 12,
-                    defaultValue = 6,
-                    enabled = available,
-                    onValueChange = {
-                        dialogueAmount = it
-                        dolby.setDialogueAmount(it)
-                    },
-                )
-            }
-        }
-        item {
-            SwitchPreference(
-                title = stringResource(R.string.dolby_bass_title),
-                summary = stringResource(R.string.dolby_bass_summary),
-                checked = bass,
-                enabled = available,
-                onCheckedChange = {
-                    bass = it
-                    dolby.setBass(it)
-                },
-            )
-        }
-        item {
-            SwitchPreference(
-                title = stringResource(R.string.dolby_leveler_title),
-                summary = stringResource(R.string.dolby_leveler_summary),
-                checked = leveler,
-                enabled = available,
-                onCheckedChange = {
-                    leveler = it
-                    dolby.setVolumeLeveler(it)
-                },
-            )
-        }
-        item {
-            SwitchPreference(
-                title = stringResource(R.string.dolby_hp_virtualizer_title),
-                summary = stringResource(R.string.dolby_hp_virtualizer_summary),
-                checked = hpVirt,
-                enabled = available,
-                onCheckedChange = {
-                    hpVirt = it
-                    dolby.setHeadphoneVirtualizer(it)
-                },
-            )
-        }
-        item {
-            SwitchPreference(
-                title = stringResource(R.string.dolby_spk_virtualizer_title),
-                summary = stringResource(R.string.dolby_spk_virtualizer_summary),
-                checked = spkVirt,
-                enabled = available,
-                onCheckedChange = {
-                    spkVirt = it
-                    dolby.setSpeakerVirtualizer(it)
-                },
-            )
-        }
-        if (hpVirt || spkVirt) {
-            item {
-                CustomSeekBar(
-                    title = stringResource(R.string.dolby_widening_title),
-                    value = widening,
-                    min = 4,
-                    max = 64,
-                    defaultValue = 32,
-                    enabled = available,
-                    onValueChange = {
-                        widening = it
-                        dolby.setStereoWidening(it)
-                    },
-                )
-            }
-        }
-    }
-
-    PreferenceGroup(title = stringResource(R.string.dolby_eq_title)) {
-        item {
-            IconListPreference(
-                title = stringResource(R.string.dolby_eq_preset_title),
-                options = presetNames.mapIndexed { i, name -> i.toString() to name } +
-                    ("-1" to stringResource(R.string.dolby_eq_custom)),
-                value = presetIndex.toString(),
-                enabled = available,
-                icon = R.drawable.ic_settings_device,
-                onValueChange = { v ->
-                    val i = v.toInt()
-                    if (i >= 0) {
-                        dolby.applyPreset(i)
-                        dolby.getGeq10().forEachIndexed { b, g -> bands[b] = g }
-                    }
-                    presetIndex = i
-                },
-            )
-        }
-        DolbyController.BAND_FREQUENCIES.forEachIndexed { i, hz ->
-            item {
-                CustomSeekBar(
-                    title = formatFrequency(hz),
-                    value = bands[i] / DOLBY_EQ_STEP,
-                    min = -DOLBY_EQ_MAX_DB,
-                    max = DOLBY_EQ_MAX_DB,
-                    defaultValue = 0,
-                    enabled = available,
-                    formatValue = { if (it > 0) "+$it dB" else "$it dB" },
-                    onValueChange = { v ->
-                        bands[i] = v * DOLBY_EQ_STEP
-                        dolby.setGeq10(bands.toIntArray())
-                        presetIndex = dolby.matchingPreset()
-                    },
-                )
-            }
-        }
-        item {
-            ClickablePreference(
-                title = stringResource(R.string.dolby_reset_title),
-                summary = stringResource(R.string.dolby_reset_summary),
-                enabled = available,
-                onClick = {
-                    dolby.resetProfile()
-                    revision++
-                },
-            )
         }
     }
 }
