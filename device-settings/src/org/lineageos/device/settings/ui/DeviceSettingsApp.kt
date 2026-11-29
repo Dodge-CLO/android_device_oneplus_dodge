@@ -20,12 +20,18 @@ import org.lineageos.device.settings.ui.screens.BypassChargingScreen
 import org.lineageos.device.settings.ui.screens.MainScreen
 import org.lineageos.device.settings.ui.screens.OHapticsScreen
 import org.lineageos.device.settings.ui.screens.AudioEffectsScreen
+import org.lineageos.device.settings.ui.screens.DolbyAppProfilesScreen
+import org.lineageos.device.settings.ui.screens.DolbyAutoEqScreen
+import org.lineageos.device.settings.ui.screens.DolbyEqualizerScreen
 
 enum class DeviceSettingsDest(val route: String) {
     Main("main"),
     Bypass("bypass"),
     Oreality("oreality"),
     OHaptics("ohaptics"),
+    DolbyEqualizer("dolby_equalizer"),
+    DolbyAutoEq("dolby_autoeq"),
+    DolbyAppProfiles("dolby_app_profiles"),
 }
 
 @Composable
@@ -43,6 +49,9 @@ fun DeviceSettingsApp(
         title = when (route) {
             DeviceSettingsDest.Oreality.route -> stringResource(R.string.audio_effects_title)
             DeviceSettingsDest.OHaptics.route -> stringResource(R.string.ohaptics_title)
+            DeviceSettingsDest.DolbyEqualizer.route -> stringResource(R.string.dolby_eq_title)
+            DeviceSettingsDest.DolbyAutoEq.route -> stringResource(R.string.dolby_autoeq_title)
+            DeviceSettingsDest.DolbyAppProfiles.route -> stringResource(R.string.app_profiles_title)
             else -> null
         },
         onBack = {
@@ -65,7 +74,23 @@ fun DeviceSettingsApp(
                 BypassChargingScreen(contentPadding = padding)
             }
             composable(DeviceSettingsDest.Oreality.route) {
-                AudioEffectsScreen(contentPadding = padding)
+                AudioEffectsScreen(
+                    contentPadding = padding,
+                    onOpenDolbyEqualizer = { navController.navigate(DeviceSettingsDest.DolbyEqualizer.route) },
+                    onOpenDolbyAutoEq = { navController.navigate(DeviceSettingsDest.DolbyAutoEq.route) },
+                    onOpenDolbyAppProfiles = {
+                        navController.navigate(DeviceSettingsDest.DolbyAppProfiles.route)
+                    },
+                )
+            }
+            composable(DeviceSettingsDest.DolbyEqualizer.route) {
+                DolbyEqualizerScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.DolbyAutoEq.route) {
+                DolbyAutoEqScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.DolbyAppProfiles.route) {
+                DolbyAppProfilesScreen(contentPadding = padding)
             }
             composable(DeviceSettingsDest.OHaptics.route) {
                 OHapticsScreen(contentPadding = padding)
