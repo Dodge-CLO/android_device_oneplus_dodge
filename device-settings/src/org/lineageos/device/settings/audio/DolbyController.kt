@@ -21,6 +21,20 @@ class DolbyController private constructor(context: Context) {
     val available: Boolean
         get() = effect() != null
 
+    /** The engine as AudioFlinger sees our handle; never creates the effect. */
+    data class EffectState(val exists: Boolean, val hasControl: Boolean, val on: Boolean)
+
+    @Synchronized
+    fun effectState(): EffectState {
+        val e = effect ?: return EffectState(false, false, false)
+        return try {
+            val control = e.hasControl()
+            EffectState(true, control, control && e.dsOn)
+        } catch (ex: RuntimeException) {
+            EffectState(true, false, false)
+        }
+    }
+
     private fun profilePrefs(profile: Int): SharedPreferences =
         appContext.getSharedPreferences("$PREFS_PROFILE$profile", Context.MODE_PRIVATE)
 
@@ -37,7 +51,13 @@ class DolbyController private constructor(context: Context) {
             effect = null
         }
         effect = try {
-            DolbyAudioEffect(EFFECT_PRIORITY, 0).also { restore(it) }
+            DolbyAudioEffect(EFFECT_PRIORITY, 0).also {
+                // Another client can take the session 0 DAP; take it back on the engine thread.
+                it.setControlStatusListener { _, granted ->
+                    if (!granted) AudioEffects.requestReapply()
+                }
+                restore(it)
+            }
         } catch (e: RuntimeException) {
             Log.e(TAG, "Dolby effect unavailable", e)
             null

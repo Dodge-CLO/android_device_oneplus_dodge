@@ -29,12 +29,14 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
 
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_SETTINGS" />
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_POSITION" />
     <protected-broadcast android:name="org.lineageos.device.settings.action.BOOST_CHARGING" />
 
     <application
+        android:name=".DeviceSettingsApplication"
         android:icon="@drawable/ic_logo"
         android:label="@string/device_title"
         android:defaultToDeviceProtectedStorage="true"

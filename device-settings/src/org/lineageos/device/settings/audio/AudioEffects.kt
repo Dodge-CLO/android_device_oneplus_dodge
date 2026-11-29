@@ -32,6 +32,9 @@ object AudioEffects {
     private const val KEY_MODE = "mode"
     private const val KEY_LAST_OTHER_MODE = "last_other_mode"
     private const val REAPPLY_DELAY_MS = 500L
+    private const val RETRY_DELAY_MS = 3000L
+    private const val MAX_RETRIES = 10
+    private var retries = 0
 
     const val OREALITY_PACKAGE = "com.oplus.audio.effectcenter"
     const val OREALITY_ACTION = "com.oplus.audioxeffect.controlservice.START"
@@ -78,6 +81,7 @@ object AudioEffects {
                 MODE_DOLBY -> {
                     DolbyController.get(app).setEnabled(true)
                     setOrealityEnabled(app, false)
+                    retryIfUnavailable(app)
                 }
                 MODE_OREALITY -> {
                     DolbyController.get(app).disable()
@@ -103,6 +107,12 @@ object AudioEffects {
                 if (configs.any { it.isActive }) scheduleReapply()
             }
         }, handler)
+        // A restarted audioserver drops every effect, including the global DAP.
+        am.setAudioServerStateCallback({ handler.post(it) }, object : AudioManager.AudioServerStateCallback() {
+            override fun onAudioServerUp() {
+                scheduleReapply(deviceChanged = true)
+            }
+        })
         am.registerAudioDeviceCallback(object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) {
                 scheduleReapply(deviceChanged = true)
@@ -115,6 +125,26 @@ object AudioEffects {
     }
 
     private var pendingDeviceChange = false
+
+    /** Re-applies the stored mode soon, for example after the DAP lost its control. */
+    fun requestReapply() = scheduleReapply()
+
+    /** The DAP can fail to load early in boot, before the DMS service is up: try again. */
+    private fun retryIfUnavailable(app: Context) {
+        if (getMode(app) != MODE_DOLBY) return
+        if (DolbyController.get(app).effectState().exists) {
+            retries = 0
+            return
+        }
+        if (retries++ >= MAX_RETRIES) {
+            Log.e(TAG, "Dolby effect still unavailable after $MAX_RETRIES retries")
+            return
+        }
+        handler.postDelayed({
+            DolbyController.get(app).reapply()
+            retryIfUnavailable(app)
+        }, RETRY_DELAY_MS)
+    }
 
     private fun scheduleReapply(deviceChanged: Boolean = false) {
         if (deviceChanged) pendingDeviceChange = true
