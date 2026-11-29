@@ -39,14 +39,20 @@ PRODUCT_PRODUCT_PROPERTIES += \
     ro.oplus.audio.effect.type=audiox_merge \
     ro.oplus.audio.voice_isolation=true
 
-# Dolby (controlled from DeviceSettings instead of LunarisDolby)
-# Dolby tuning, listed first to override the shared one
+# Dolby
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
 
-TARGET_DOLBY_LUNARIS_APP := false
-TARGET_DOLBY_CODEC2_AIDL := true
-$(call inherit-product, vendor/oneplus/dolby/config.mk)
+$(call inherit-product, hardware/dolby/dolby.mk)
+
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.audio.spatializer_enabled=true \
+    ro.audio.spatializer_transaural_enabled_default=false \
+    ro.vendor.audio.dolby.dax.support=true \
+    ro.vendor.audio.dolby.surround.enable=true
+
+PRODUCT_SOONG_NAMESPACES += \
+    hardware/oplus
 
 # Boot animation
 TARGET_SCREEN_HEIGHT := 3168
