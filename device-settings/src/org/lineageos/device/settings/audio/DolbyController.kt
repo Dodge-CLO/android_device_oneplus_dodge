@@ -138,44 +138,55 @@ class DolbyController private constructor(context: Context) {
         withEffect(Unit) { it.setDapParameter(param, value, profile) }
     }
 
-    private fun readInt(key: String, param: DsParam, default: Int): Int {
-        val p = profilePrefs(getProfile())
+    /** The stored value, else the tuning's default for the profile and the current output. */
+    private fun readInt(key: String, default: Int, tuning: (Int, DolbyTuning.Endpoint) -> Int?): Int {
+        val profile = getProfile()
+        val p = profilePrefs(profile)
         if (p.contains(key)) return p.getInt(key, default)
-        return withEffect(default) { it.getDapParameter(param, getProfile())[0] }
+        return tuning(profile, DolbyTuning.currentEndpoint(appContext)) ?: default
     }
 
-    private fun readBool(key: String, param: DsParam): Boolean {
-        val p = profilePrefs(getProfile())
+    private fun readBool(key: String, tuning: (Int, DolbyTuning.Endpoint) -> Boolean?): Boolean {
+        val profile = getProfile()
+        val p = profilePrefs(profile)
         if (p.contains(key)) return p.getBoolean(key, false)
-        return withEffect(false) { it.getDapParameter(param, getProfile())[0] == 1 }
+        return tuning(profile, DolbyTuning.currentEndpoint(appContext)) ?: false
     }
 
-    fun getIeq() = readInt(KEY_IEQ, DsParam.IEQ_PRESET, 0)
+    private fun tuningBool(tag: String) = { profile: Int, endpoint: DolbyTuning.Endpoint ->
+        DolbyTuning.bool(profile, endpoint, tag)
+    }
+
+    fun getIeq() = readInt(KEY_IEQ, 0) { profile, endpoint -> DolbyTuning.ieq(profile, endpoint) }
     fun setIeq(v: Int) = setParam(KEY_IEQ, DsParam.IEQ_PRESET, v)
-    fun getHeadphoneVirtualizer() = readBool(KEY_HP_VIRT, DsParam.HEADPHONE_VIRTUALIZER)
+    fun getHeadphoneVirtualizer() = readBool(KEY_HP_VIRT) { profile, _ ->
+        DolbyTuning.bool(profile, DolbyTuning.Endpoint.HEADPHONE, "virtualizer-enable")
+    }
     fun setHeadphoneVirtualizer(v: Boolean) = setParam(KEY_HP_VIRT, DsParam.HEADPHONE_VIRTUALIZER, v)
-    fun getSpeakerVirtualizer() = readBool(KEY_SPK_VIRT, DsParam.SPEAKER_VIRTUALIZER)
+    fun getSpeakerVirtualizer() = readBool(KEY_SPK_VIRT) { profile, _ ->
+        DolbyTuning.bool(profile, DolbyTuning.Endpoint.SPEAKER, "virtualizer-enable")
+    }
     fun setSpeakerVirtualizer(v: Boolean) = setParam(KEY_SPK_VIRT, DsParam.SPEAKER_VIRTUALIZER, v)
-    fun getStereoWidening() = readInt(KEY_WIDENING, DsParam.STEREO_WIDENING_AMOUNT, 32)
+    fun getStereoWidening() = readInt(KEY_WIDENING, 32) { _, _ -> null }
     fun setStereoWidening(v: Int) = setParam(KEY_WIDENING, DsParam.STEREO_WIDENING_AMOUNT, v)
-    fun getDialogue() = readBool(KEY_DIALOGUE, DsParam.DIALOGUE_ENHANCER_ENABLE)
+    fun getDialogue() = readBool(KEY_DIALOGUE, tuningBool("dialog-enhancer-enable"))
     fun setDialogue(v: Boolean) = setParam(KEY_DIALOGUE, DsParam.DIALOGUE_ENHANCER_ENABLE, v)
-    fun getDialogueAmount() = readInt(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT, 6)
+    fun getDialogueAmount() = readInt(KEY_DIALOGUE_AMOUNT, 6) { profile, endpoint ->
+        DolbyTuning.int(profile, endpoint, "dialog-enhancer-amount")
+    }
     fun setDialogueAmount(v: Int) = setParam(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT, v)
-    fun getBass() = readBool(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE)
+    fun getBass() = readBool(KEY_BASS, tuningBool("bass-enhancer-enable"))
     fun setBass(v: Boolean) = setParam(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE, v)
-    fun getVolumeLeveler() = readBool(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE)
+    fun getVolumeLeveler() = readBool(KEY_LEVELER, tuningBool("volume-leveler-enable"))
     fun setVolumeLeveler(v: Boolean) = setParam(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE, v)
 
-    /** Full 20-band engine curve, in tenths of a dB. */
+    /** Full 20-band engine curve, in tenths of a dB; flat until the user shapes it. */
     fun getGeq(): IntArray {
         profilePrefs(getProfile()).getString(KEY_GEQ, null)
             ?.split(",")?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == GEQ_BANDS }
             ?.let { return it.toIntArray() }
-        return withEffect(IntArray(GEQ_BANDS)) {
-            it.getDapParameter(DsParam.GEQ_BAND_GAINS, getProfile())
-        }.let { if (it.size == GEQ_BANDS) it else IntArray(GEQ_BANDS) }
+        return IntArray(GEQ_BANDS)
     }
 
     fun setGeq(gains: IntArray) {
