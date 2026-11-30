@@ -1,1 +1,5 @@
 hal_client_domain(surfaceflinger, vendor_hal_dolby_dvs)
+
+# Panel test-TE counter
+allow surfaceflinger vendor_sysfs_graphics:dir search;
+allow surfaceflinger vendor_sysfs_graphics:file r_file_perms;
