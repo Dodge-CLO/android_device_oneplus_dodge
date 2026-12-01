@@ -62,6 +62,15 @@
     <string name="dolby_eq_bands_title">Bands</string>
     <string name="dolby_eq_reset">Reset to flat</string>
     <string name="dolby_headphones_title">Headphones</string>
+    <string name="dolby_spatial_title">Spatial audio</string>
+    <string name="dolby_spatial_summary_on">Dolby Atmos spatial audio on these headphones</string>
+    <string name="dolby_spatial_summary_head_tracking">On, with head tracking</string>
+    <string name="dolby_spatial_summary_off">Off for these headphones</string>
+    <string name="dolby_spatial_summary_unavailable">On, but these headphones can\'t use it right now</string>
+    <string name="dolby_spatial_summary_no_device">Play to headphones to turn it on</string>
+    <string name="dolby_spatial_status_on">Spatial audio</string>
+    <string name="dolby_spatial_status_head_tracking">Spatial audio with head tracking</string>
+    <string name="dolby_spatial_status_unavailable">Spatial audio unavailable</string>
     <string name="dolby_automation_title">Automation</string>
     <string name="dolby_presets_save">Save as preset</string>
     <string name="dolby_presets_name">Preset name</string>
