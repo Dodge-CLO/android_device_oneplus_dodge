@@ -63,6 +63,7 @@ import kotlinx.coroutines.withContext
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.audio.AudioEffects
 import org.lineageos.device.settings.audio.DolbyController
+import org.lineageos.device.settings.audio.SpatialAudio
 import org.lineageos.device.settings.audio.DolbyController.BandMode
 import org.lineageos.device.settings.audio.DolbyPresets
 import org.lineageos.device.settings.audio.DolbyStatus
@@ -129,10 +130,12 @@ fun ColumnScope.DolbyControls(
     val dolby = remember { DolbyController.get(context) }
     var revision by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf<DolbyStatus.Snapshot?>(null) }
+    var spatial by remember { mutableStateOf<SpatialAudio.State?>(null) }
     OnResume { revision++ }
     LaunchedEffect(Unit) {
         while (true) {
             status = withContext(Dispatchers.IO) { DolbyStatus.read(context) }
+            spatial = withContext(Dispatchers.IO) { SpatialAudio.state(context) }
             delay(1000)
         }
     }
@@ -141,7 +144,7 @@ fun ColumnScope.DolbyControls(
     val endpoint = remember(revision) { DolbyTuning.currentEndpoint(context) }
     val onHeadphones = endpoint == DolbyTuning.Endpoint.HEADPHONE
 
-    HeroStatus(status, onHeadphones)
+    HeroStatus(status, onHeadphones, spatial)
 
     PreferenceGroup(title = stringResource(R.string.dolby_profile_title)) {
         item {
@@ -189,6 +192,28 @@ fun ColumnScope.DolbyControls(
     }
 
     PreferenceGroup(title = stringResource(R.string.dolby_headphones_title)) {
+        spatial?.takeIf { onHeadphones && it.supported }?.let { s ->
+            item {
+                SwitchPreference(
+                    title = stringResource(R.string.dolby_spatial_title),
+                    summary = stringResource(
+                        when {
+                            s.device == null -> R.string.dolby_spatial_summary_no_device
+                            !s.on -> R.string.dolby_spatial_summary_off
+                            !s.available -> R.string.dolby_spatial_summary_unavailable
+                            s.headTracking -> R.string.dolby_spatial_summary_head_tracking
+                            else -> R.string.dolby_spatial_summary_on
+                        }
+                    ),
+                    checked = s.on,
+                    enabled = s.device != null,
+                    onCheckedChange = {
+                        SpatialAudio.setEnabled(context, it)
+                        spatial = SpatialAudio.state(context)
+                    },
+                )
+            }
+        }
         item {
             ClickablePreference(
                 title = stringResource(R.string.dolby_autoeq_title),
@@ -219,7 +244,11 @@ fun ColumnScope.DolbyControls(
 }
 
 @Composable
-private fun HeroStatus(status: DolbyStatus.Snapshot?, onHeadphones: Boolean) {
+private fun HeroStatus(
+    status: DolbyStatus.Snapshot?,
+    onHeadphones: Boolean,
+    spatial: SpatialAudio.State?,
+) {
     val context = LocalContext.current
     val processing = status != null && status.effect.on && status.processed.isNotEmpty()
     val pm = context.packageManager
@@ -235,9 +264,15 @@ private fun HeroStatus(status: DolbyStatus.Snapshot?, onHeadphones: Boolean) {
         status.playing.isNotEmpty() -> stringResource(R.string.dolby_status_not_on_output)
         else -> stringResource(R.string.dolby_status_idle)
     }
+    val spatialStatus = when {
+        !onHeadphones || spatial?.on != true -> null
+        !spatial.available -> stringResource(R.string.dolby_spatial_status_unavailable)
+        spatial.headTracking -> stringResource(R.string.dolby_spatial_status_head_tracking)
+        else -> stringResource(R.string.dolby_spatial_status_on)
+    }
     HeroCard(
         title = stringResource(R.string.dolby_title),
-        subtitle = subtitle,
+        subtitle = listOfNotNull(subtitle.ifEmpty { null }, spatialStatus).joinToString(" · "),
         detail = apps.takeIf { it.isNotEmpty() }?.joinToString(", "),
         icon = vector(if (onHeadphones) Icons.Rounded.Headphones else Icons.Rounded.Speaker),
         active = processing,
