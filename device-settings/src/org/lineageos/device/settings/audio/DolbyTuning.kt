@@ -18,10 +18,11 @@ import org.xmlpull.v1.XmlPullParser
 object DolbyTuning {
     private const val TAG = "DolbyTuning"
     private const val FILE = "/vendor/etc/dolby/dax-default.xml"
+    private const val PROFILE_WIDE = "*"
 
     enum class Endpoint(val id: String) { SPEAKER("speaker"), HEADPHONE("headphone") }
 
-    /** profile id -> endpoint id -> tag -> value; an ieq include is stored as "ieq". */
+    /** profile id -> endpoint id -> tag -> value; profile-wide values under [PROFILE_WIDE]. */
     private val defaults: Map<String, Map<String, Map<String, String>>> by lazy { load() }
 
     fun get(profile: Int, endpoint: Endpoint, tag: String): String? =
@@ -32,6 +33,10 @@ object DolbyTuning {
 
     fun int(profile: Int, endpoint: Endpoint, tag: String): Int? =
         get(profile, endpoint, tag)?.toIntOrNull()
+
+    /** A value set for the whole profile, outside its endpoints. */
+    fun profileInt(profile: Int, tag: String): Int? =
+        defaults[profile.toString()]?.get(PROFILE_WIDE)?.get(tag)?.toIntOrNull()
 
     /** The IEQ preset the engine starts the profile with: 0 when IEQ is off. */
     fun ieq(profile: Int, endpoint: Endpoint): Int? {
@@ -48,6 +53,75 @@ object DolbyTuning {
     }
 
     /** Where media plays now: the engine keeps separate speaker and headphone settings. */
+    private fun mediaDevice(context: Context): AudioDeviceInfo? {
+        val am = context.getSystemService(AudioManager::class.java)
+        val media = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
+        return try {
+            am.getAudioDevicesForAttributes(media).firstOrNull()
+        } catch (e: RuntimeException) {
+            null
+        }
+    }
+
+    /** Address of the Bluetooth headphones media plays to, or null. */
+    fun currentBluetoothAddress(context: Context): String? =
+        mediaDevice(context)?.takeIf {
+            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+        }?.address?.takeIf { it.isNotEmpty() }
+
+    /** Earbud tunings in dax-default.xml as (device id, label). */
+    val earbudTunings: List<Pair<String, String>> by lazy {
+        bluetoothDevices.filterKeys { !it.startsWith("default_") }
+            .map { (id, tuning) -> id to label(tuning) }
+            .sortedBy { it.second.lowercase() }
+    }
+
+    private fun label(tuning: String): String =
+        tuning.removePrefix("headphone_OPLUS_")
+            .replace("Budspro2", "Buds Pro 2")
+            .replace("_BEON", " (bass on)")
+            .replace("_BEOFF", " (bass off)")
+            .replace(Regex("(?<=[a-z])(?=[A-Z0-9])"), " ")
+
+    /** Bluetooth `<device_id>` -> its `<tuning>` name. */
+    private val bluetoothDevices: Map<String, String> by lazy {
+        val result = linkedMapOf<String, String>()
+        try {
+            File(FILE).inputStream().use { input ->
+                val parser = Xml.newPullParser()
+                parser.setInput(input, null)
+                var tuning: String? = null
+                while (parser.next() != XmlPullParser.END_DOCUMENT) {
+                    if (parser.eventType == XmlPullParser.START_TAG) when (parser.name) {
+                        "tuning" -> tuning = parser.getAttributeValue(null, "name")
+                        "device_id" -> {
+                            val id = parser.getAttributeValue(null, "id")
+                            if (tuning != null && id != null &&
+                                parser.getAttributeValue(null, "endpoint_port") == "bluetooth"
+                            ) result[id] = tuning
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot read $FILE", e)
+        }
+        result
+    }
+
+    /** The DMS port of the headphones media plays to, with its tuning device prefix, or null. */
+    fun currentHeadphonePort(context: Context): Pair<Int, String>? {
+        return when (mediaDevice(context)?.type) {
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_BLE_BROADCAST -> DolbyAudioEffect.PORT_BLUETOOTH to "bluetooth"
+            AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE ->
+                DolbyAudioEffect.PORT_USB to "usb"
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET ->
+                DolbyAudioEffect.PORT_HEADPHONE to "headphone"
+            else -> null
+        }
+    }
+
     fun currentEndpoint(context: Context): Endpoint {
         val am = context.getSystemService(AudioManager::class.java)
         val media = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
@@ -87,6 +161,10 @@ object DolbyTuning {
                             }
                             endpoint != null -> parser.getAttributeValue(null, "value")
                                 ?.let { endpoint[parser.name] = it }
+                            profile != null -> parser.getAttributeValue(null, "value")?.let {
+                                result.getOrPut(profile) { mutableMapOf() }
+                                    .getOrPut(PROFILE_WIDE) { mutableMapOf() }[parser.name] = it
+                            }
                         }
                         XmlPullParser.END_TAG -> when (parser.name) {
                             "endpoint_type" -> endpoint = null

@@ -25,6 +25,11 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         GEQ_BAND_GAINS(110, 20),
         BASS_ENHANCER_ENABLE(111),
         STEREO_WIDENING_AMOUNT(113),
+        // Found by probing the DMS on dodge (DAP log): 107 iea, 109 ded, 115 rvsa, 116 dvla.
+        IEQ_AMOUNT(107),
+        DIALOGUE_ENHANCER_DUCKING(109),
+        REVERB_SUPPRESSION_AMOUNT(115),
+        VOLUME_LEVELER_AMOUNT(116),
     }
 
     var dsOn: Boolean
@@ -86,6 +91,23 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         return byteArrayToInt32Array(buf, param.length)
     }
 
+    /** Plays [port] with the tuning whose `<device_id>` is [device] in dax-default.xml. */
+    fun setSelectedTuningDevice(port: Int, device: String) {
+        val name = device.toByteArray(Charsets.UTF_8)
+        val buf = ByteArray(4 + name.size)
+        int32ToByteArray(port, buf, 0)
+        name.copyInto(buf, 4)
+        checkStatus(setParameter(EFFECT_PARAM_SELECTED_TUNING, buf))
+    }
+
+    /** The `<device_id>` of the tuning [port] plays, or null. */
+    fun getSelectedTuningDevice(port: Int): String? {
+        val buf = ByteArray(256)
+        val len = getParameter((port shl 16) or EFFECT_PARAM_SELECTED_TUNING, buf)
+        if (len <= 0) return null
+        return String(buf, 0, len.coerceAtMost(buf.size), Charsets.UTF_8).trimEnd('\u0000')
+    }
+
     fun setBypass(bypass: Boolean) {
         try {
             val buf = ByteArray(16)
@@ -106,6 +128,12 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         private const val EFFECT_PARAM_ENABLE = 0
         private const val EFFECT_PARAM_CPDP_VALUES = 5
         private const val EFFECT_PARAM_SET_BYPASS = 18
+        private const val EFFECT_PARAM_SELECTED_TUNING = 4
+
+        /** DMS endpoint ports that take headphone tunings. */
+        const val PORT_HEADPHONE = 3
+        const val PORT_BLUETOOTH = 4
+        const val PORT_USB = 5
         private const val EFFECT_PARAM_PROFILE = 0xA000000
         private const val EFFECT_PARAM_SET_PROFILE_PARAMETER = 0x1000000
         private const val EFFECT_PARAM_GET_PROFILE_PARAMETER = 0x1000005
