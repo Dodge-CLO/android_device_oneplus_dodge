@@ -110,12 +110,7 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
 
     fun setBypass(bypass: Boolean) {
         try {
-            val buf = ByteArray(16)
-            int32ToByteArray(4, buf, 0)
-            int32ToByteArray(4, buf, 4)
-            int32ToByteArray(EFFECT_PARAM_SET_BYPASS, buf, 8)
-            int32ToByteArray(if (bypass) 1 else 0, buf, 12)
-            checkStatus(setParameter(EFFECT_PARAM_CPDP_VALUES, buf))
+            checkStatus(setParameter(EFFECT_PARAM_SET_BYPASS, if (bypass) 1 else 0))
         } catch (e: Exception) {
             Log.d(TAG, "setBypass failed or unsupported on this HAL: ${e.message}")
         }

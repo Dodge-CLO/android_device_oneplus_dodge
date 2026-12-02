@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Weekend
+import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -91,9 +92,10 @@ private val PROFILE_ICONS = mapOf(
     1 to Icons.Rounded.Movie,
     2 to Icons.Rounded.MusicNote,
     3 to Icons.Rounded.SportsEsports,
-    4 to Icons.Rounded.RecordVoiceOver,
+    4 to Icons.Rounded.Work,
     5 to Icons.Rounded.Weekend,
     6 to Icons.Rounded.Nightlight,
+    8 to Icons.Rounded.RecordVoiceOver,
 )
 
 @Composable
