@@ -25,12 +25,13 @@ import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Nightlight
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.rounded.Weekend
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -83,14 +84,16 @@ import org.lineageos.device.settings.ui.dolby.InteractiveFrequencyResponseCurve
 import org.lineageos.device.settings.ui.dolby.LevelSlider
 import org.lineageos.device.settings.ui.dolby.Tile
 import org.lineageos.device.settings.ui.dolby.TilePicker
+import org.lineageos.device.settings.ui.picker.RadioChoiceDialog
 
 private val PROFILE_ICONS = mapOf(
     0 to Icons.Rounded.AutoAwesome,
     1 to Icons.Rounded.Movie,
     2 to Icons.Rounded.MusicNote,
     3 to Icons.Rounded.SportsEsports,
-    4 to Icons.Rounded.VideogameAsset,
-    5 to Icons.Rounded.RecordVoiceOver,
+    4 to Icons.Rounded.RecordVoiceOver,
+    5 to Icons.Rounded.Weekend,
+    6 to Icons.Rounded.Nightlight,
 )
 
 @Composable
@@ -143,6 +146,23 @@ fun ColumnScope.DolbyControls(
     val profile = remember(revision) { dolby.getProfile() }
     val endpoint = remember(revision) { DolbyTuning.currentEndpoint(context) }
     val onHeadphones = endpoint == DolbyTuning.Endpoint.HEADPHONE
+    val onBluetooth = remember(revision) { DolbyTuning.currentBluetoothAddress(context) != null }
+    val earbudTuning = remember(revision) { dolby.getEarbudTuning() }
+    var earbudDialog by remember { mutableStateOf(false) }
+    if (earbudDialog) {
+        RadioChoiceDialog(
+            title = stringResource(R.string.dolby_earbud_title),
+            options = listOf("" to stringResource(R.string.dolby_earbud_default)) +
+                DolbyTuning.earbudTunings,
+            selectedKey = earbudTuning ?: "",
+            onSelect = {
+                dolby.setEarbudTuning(it.ifEmpty { null })
+                earbudDialog = false
+                revision++
+            },
+            onDismiss = { earbudDialog = false },
+        )
+    }
 
     HeroStatus(status, onHeadphones, spatial)
 
@@ -211,6 +231,17 @@ fun ColumnScope.DolbyControls(
                         SpatialAudio.setEnabled(context, it)
                         spatial = SpatialAudio.state(context)
                     },
+                )
+            }
+        }
+        if (onBluetooth) {
+            item {
+                ClickablePreference(
+                    title = stringResource(R.string.dolby_earbud_title),
+                    summary = earbudTuning?.let { id ->
+                        DolbyTuning.earbudTunings.firstOrNull { it.first == id }?.second
+                    } ?: stringResource(R.string.dolby_earbud_default),
+                    onClick = { earbudDialog = true },
                 )
             }
         }
@@ -293,6 +324,12 @@ private fun DolbySound(dolby: DolbyController, onHeadphones: Boolean, onChanged:
     var hpVirt by remember { mutableStateOf(dolby.getHeadphoneVirtualizer()) }
     var spkVirt by remember { mutableStateOf(dolby.getSpeakerVirtualizer()) }
     var widening by remember { mutableIntStateOf(dolby.getStereoWidening()) }
+    var ieqAmount by remember { mutableIntStateOf(dolby.getIeqAmount()) }
+    var ducking by remember { mutableIntStateOf(dolby.getDialogueDucking()) }
+    var levelerAmount by remember { mutableIntStateOf(dolby.getLevelerAmount()) }
+    var reverb by remember { mutableIntStateOf(dolby.getReverbSuppression()) }
+    var optimizer by remember { mutableStateOf(dolby.getAudioOptimizer()) }
+    val earbud = remember { dolby.getEarbudTuning() }
 
     PreferenceGroup(title = stringResource(R.string.dolby_ieq_title)) {
         item {
@@ -309,6 +346,19 @@ private fun DolbySound(dolby: DolbyController, onHeadphones: Boolean, onChanged:
                     dolby.setIeq(it)
                 },
             )
+        }
+        if (ieq != 0) {
+            item {
+                LevelSlider(
+                    title = stringResource(R.string.dolby_ieq_amount_title),
+                    value = ieqAmount,
+                    range = 0..16,
+                    onValueChange = {
+                        ieqAmount = it
+                        dolby.setIeqAmount(it)
+                    },
+                )
+            }
         }
     }
 
@@ -336,6 +386,19 @@ private fun DolbySound(dolby: DolbyController, onHeadphones: Boolean, onChanged:
                     },
                 )
             }
+            item {
+                LevelSlider(
+                    title = stringResource(R.string.dolby_dialogue_ducking_title),
+                    summary = stringResource(R.string.dolby_dialogue_ducking_summary),
+                    value = ducking,
+                    range = 0..16,
+                    format = { if (it == 0) context.getString(R.string.dolby_level_off) else "$it" },
+                    onValueChange = {
+                        ducking = it
+                        dolby.setDialogueDucking(it)
+                    },
+                )
+            }
         }
         item {
             SwitchPreference(
@@ -347,6 +410,45 @@ private fun DolbySound(dolby: DolbyController, onHeadphones: Boolean, onChanged:
                     dolby.setVolumeLeveler(it)
                 },
             )
+        }
+        if (leveler) {
+            item {
+                LevelSlider(
+                    title = stringResource(R.string.dolby_leveler_amount_title),
+                    value = levelerAmount,
+                    range = 0..10,
+                    onValueChange = {
+                        levelerAmount = it
+                        dolby.setLevelerAmount(it)
+                    },
+                )
+            }
+        }
+        item {
+            LevelSlider(
+                title = stringResource(R.string.dolby_reverb_title),
+                summary = stringResource(R.string.dolby_reverb_summary),
+                value = reverb,
+                range = 0..16,
+                format = { if (it == 0) context.getString(R.string.dolby_level_off) else "$it" },
+                onValueChange = {
+                    reverb = it
+                    dolby.setReverbSuppression(it)
+                },
+            )
+        }
+        if (onHeadphones && earbud == null) {
+            item {
+                SwitchPreference(
+                    title = stringResource(R.string.dolby_optimizer_title),
+                    summary = stringResource(R.string.dolby_optimizer_summary),
+                    checked = optimizer,
+                    onCheckedChange = {
+                        optimizer = it
+                        dolby.setAudioOptimizer(it)
+                    },
+                )
+            }
         }
         if (onHeadphones) {
             item {

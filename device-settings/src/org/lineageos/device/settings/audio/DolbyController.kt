@@ -112,6 +112,7 @@ class DolbyController private constructor(context: Context) {
         try {
             e.profile = profile
             applyProfile(e, profile)
+            applyOptimizer(e)
             e.dsOn = prefs.getBoolean(KEY_ENABLED, false) && !communicationBypass
         } catch (ex: RuntimeException) {
             Log.e(TAG, "Failed to restore Dolby state", ex)
@@ -135,6 +136,10 @@ class DolbyController private constructor(context: Context) {
         int(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT)
         bool(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE)
         bool(KEY_LEVELER, DsParam.VOLUME_LEVELER_ENABLE)
+        int(KEY_IEQ_AMOUNT, DsParam.IEQ_AMOUNT)
+        int(KEY_DIALOGUE_DUCKING, DsParam.DIALOGUE_ENHANCER_DUCKING)
+        int(KEY_REVERB, DsParam.REVERB_SUPPRESSION_AMOUNT)
+        int(KEY_LEVELER_AMOUNT, DsParam.VOLUME_LEVELER_AMOUNT)
         if (GEQ_KEYS.any { p.contains(it) }) {
             e.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile)
         }
@@ -239,6 +244,64 @@ class DolbyController private constructor(context: Context) {
         DolbyTuning.int(profile, endpoint, "dialog-enhancer-amount")
     }
     fun setDialogueAmount(v: Int) = setParam(KEY_DIALOGUE_AMOUNT, DsParam.DIALOGUE_ENHANCER_AMOUNT, v)
+    fun getIeqAmount() = readInt(KEY_IEQ_AMOUNT, 8) { profile, endpoint ->
+        DolbyTuning.int(profile, endpoint, "ieq-amount")
+    }
+    fun setIeqAmount(v: Int) = setParam(KEY_IEQ_AMOUNT, DsParam.IEQ_AMOUNT, v)
+    fun getDialogueDucking() = readInt(KEY_DIALOGUE_DUCKING, 0) { profile, endpoint ->
+        DolbyTuning.int(profile, endpoint, "dialog-enhancer-ducking")
+    }
+    fun setDialogueDucking(v: Int) =
+        setParam(KEY_DIALOGUE_DUCKING, DsParam.DIALOGUE_ENHANCER_DUCKING, v)
+    fun getReverbSuppression() = readInt(KEY_REVERB, 0) { profile, _ ->
+        DolbyTuning.profileInt(profile, "reverb-suppression-amount")
+    }
+    fun setReverbSuppression(v: Int) = setParam(KEY_REVERB, DsParam.REVERB_SUPPRESSION_AMOUNT, v)
+    fun getLevelerAmount() = readInt(KEY_LEVELER_AMOUNT, 2) { profile, endpoint ->
+        DolbyTuning.int(profile, endpoint, "volume-leveler-amount")
+    }
+    fun setLevelerAmount(v: Int) = setParam(KEY_LEVELER_AMOUNT, DsParam.VOLUME_LEVELER_AMOUNT, v)
+    /** Audio optimizer for the current headphones, per port. */
+    fun getAudioOptimizer(): Boolean {
+        val (port, _) = DolbyTuning.currentHeadphonePort(appContext) ?: return true
+        return prefs.getBoolean("$KEY_OPTIMIZER$port", true)
+    }
+
+    fun setAudioOptimizer(on: Boolean) {
+        val (port, _) = DolbyTuning.currentHeadphonePort(appContext) ?: return
+        prefs.edit().putBoolean("$KEY_OPTIMIZER$port", on).apply()
+        withEffect(Unit) { applyOptimizer(it) }
+    }
+
+    /** The earbud tuning chosen for the Bluetooth headphones media plays to, or null (default). */
+    fun getEarbudTuning(): String? {
+        val address = DolbyTuning.currentBluetoothAddress(appContext) ?: return null
+        return prefs.getString("$KEY_EARBUD$address", null)
+            ?.takeIf { id -> DolbyTuning.earbudTunings.any { it.first == id } }
+    }
+
+    /** Plays these Bluetooth headphones with the earbud tuning [id], or the default for null. */
+    fun setEarbudTuning(id: String?) {
+        val address = DolbyTuning.currentBluetoothAddress(appContext) ?: return
+        prefs.edit().apply {
+            if (id == null) remove("$KEY_EARBUD$address") else putString("$KEY_EARBUD$address", id)
+        }.apply()
+        withEffect(Unit) { applyOptimizer(it) }
+    }
+
+    /** Selects the tuning for the current headphones; [restore] runs it on each output change. */
+    private fun applyOptimizer(e: DolbyAudioEffect) {
+        val (port, name) = DolbyTuning.currentHeadphonePort(appContext) ?: return
+        val on = prefs.getBoolean("$KEY_OPTIMIZER$port", true)
+        val device = getEarbudTuning().takeIf { port == DolbyAudioEffect.PORT_BLUETOOTH }
+            ?: if (on) "default_$name" else "default_${name}_off"
+        try {
+            if (e.getSelectedTuningDevice(port) != device) e.setSelectedTuningDevice(port, device)
+        } catch (ex: RuntimeException) {
+            Log.w(TAG, "Cannot select tuning $device on port $port", ex)
+        }
+    }
+
     fun getBass() = readBool(KEY_BASS, tuningBool("bass-enhancer-enable"))
     fun setBass(v: Boolean) = setParam(KEY_BASS, DsParam.BASS_ENHANCER_ENABLE, v)
     /** Bass boost on the low bands, 0-100; above 0 it also turns the bass enhancer on. */
@@ -417,6 +480,12 @@ class DolbyController private constructor(context: Context) {
         private const val KEY_DIALOGUE_AMOUNT = "dialogue_amount"
         private const val KEY_BASS = "bass"
         private const val KEY_LEVELER = "volume_leveler"
+        private const val KEY_LEVELER_AMOUNT = "volume_leveler_amount"
+        private const val KEY_OPTIMIZER = "audio_optimizer_port_"
+        private const val KEY_EARBUD = "earbud_tuning_"
+        private const val KEY_IEQ_AMOUNT = "ieq_amount"
+        private const val KEY_DIALOGUE_DUCKING = "dialogue_ducking"
+        private const val KEY_REVERB = "reverb_suppression"
         private const val KEY_GEQ = "geq"
         private const val KEY_BASS_LEVEL = "bass_level"
         private const val KEY_BASS_CURVE = "bass_curve"
