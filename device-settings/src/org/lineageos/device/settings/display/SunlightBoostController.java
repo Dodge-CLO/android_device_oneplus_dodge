@@ -31,9 +31,9 @@ public class SunlightBoostController {
 
     private static final String TAG = "SunlightBoostController";
 
-    /** Stock enters at 40000 lux */
-    private static final float ENTER_LUX = 25000f;
-    private static final float EXIT_LUX = 15000f;
+    /** Stock hbm_lux_table: enter 40000 lux, exit 20000 lux */
+    private static final float ENTER_LUX = 40000f;
+    private static final float EXIT_LUX = 20000f;
     /** Sustained-condition debounce so a camera flash or a shadow doesn't flap the panel */
     private static final long ENTER_DEBOUNCE_MS = 2000;
     private static final long EXIT_DEBOUNCE_MS = 5000;
