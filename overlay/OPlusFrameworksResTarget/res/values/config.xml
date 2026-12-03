@@ -128,8 +128,9 @@
          that can be set by the user. -->
     <item type="dimen" name="config_screenBrightnessDimFloat">0.0</item>
 
-    <!-- Ambient pulse brightness -->
-    <item type="dimen" name="config_screenBrightnessDozeFloat">0.2</item>
+    <!-- Ambient pulse brightness, capped by the current screen brightness -->
+    <integer name="config_screenBrightnessDoze">128</integer>
+    <item type="dimen" name="config_screenBrightnessDozeFloat">0.5</item>
 
     <!-- Fingerprint unlock with the screen off -->
     <bool name="config_screen_off_udfps_enabled">true</bool>
