@@ -485,4 +485,12 @@
     <string name="saturation_summary">Adjust color intensity across the display.</string>
     <string name="saturation_decrease">−5%</string>
     <string name="saturation_increase">+5%</string>
+    <string name="parts_clear_speaker_summary">Play a tone through the built-in speaker</string>
+    <!-- Clear Speaker -->
+    <string name="clear_speaker_title">Clear Speaker</string>
+    <string name="speaker_cycle_summary">Plays a 30-second tone through the built-in speaker at the current media volume.</string>
+    <string name="speaker_unavailable">Could not play through the built-in speaker</string>
+    <string name="speaker_start">Start</string>
+    <string name="speaker_stop">Stop</string>
+    <string name="speaker_remaining">%1$d s remaining</string>
 </resources>
