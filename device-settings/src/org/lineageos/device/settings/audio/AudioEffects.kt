@@ -103,6 +103,7 @@ object AudioEffects {
                 adoptInitialMode(app)
                 return@post
             }
+            SpatialAudio.applyStereo(app)
             when (getMode(app)) {
                 MODE_DOLBY -> {
                     DolbyController.get(app).setEnabled(true)

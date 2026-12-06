@@ -235,6 +235,19 @@ fun ColumnScope.DolbyControls(
                     },
                 )
             }
+            item {
+                var stereo by remember { mutableStateOf(SpatialAudio.isStereoEnabled(context)) }
+                SwitchPreference(
+                    title = stringResource(R.string.dolby_spatial_stereo_title),
+                    summary = stringResource(R.string.dolby_spatial_stereo_summary),
+                    checked = stereo,
+                    enabled = s.on,
+                    onCheckedChange = {
+                        stereo = it
+                        SpatialAudio.setStereoEnabled(context, it)
+                    },
+                )
+            }
         }
         if (onBluetooth) {
             item {

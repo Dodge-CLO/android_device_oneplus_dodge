@@ -11,12 +11,21 @@ import android.media.AudioDeviceAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.Spatializer
+import android.os.SystemProperties
+import android.provider.Settings
 import android.util.Log
 
 /** Android spatial audio (the Dolby spatializer) for the headphones media plays to. */
 object SpatialAudio {
 
     private const val TAG = "SpatialAudio"
+
+    /** Read by the audio policy: send stereo media to the spatializer too. */
+    private const val STEREO_PROP = "persist.audio.stereo_spatialization"
+    private const val PREFS = "spatial_audio"
+    private const val KEY_STEREO = "stereo"
+    /** Where the switch lived before it moved here. */
+    private const val LEGACY_STEREO_SETTING = "spatial_audio_stereo"
 
     private val HEADPHONE_TYPES = setOf(
         AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
@@ -75,6 +84,50 @@ object SpatialAudio {
         } catch (e: RuntimeException) {
             Log.e(TAG, "Cannot read the spatializer state", e)
             State(true, device, false, false, false)
+        }
+    }
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** The "Spatialize stereo audio" switch. */
+    fun isStereoEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(
+            KEY_STEREO,
+            Settings.Global.getInt(context.contentResolver, LEGACY_STEREO_SETTING, 0) != 0,
+        )
+
+    fun setStereoEnabled(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_STEREO, on).apply()
+        applyStereo(context)
+    }
+
+    /** Spatializes stereo media on headphones, except under O-Reality. */
+    fun applyStereo(context: Context) {
+        val want =
+            isStereoEnabled(context) &&
+                AudioEffects.getMode(context) != AudioEffects.MODE_OREALITY
+        if (SystemProperties.getBoolean(STEREO_PROP, false) == want) return
+        try {
+            SystemProperties.set(STEREO_PROP, want.toString())
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Cannot set $STEREO_PROP", e)
+            return
+        }
+        reroute(context)
+    }
+
+    /** Has the spatializer route playing media again, so the new stereo choice takes effect. */
+    private fun reroute(context: Context) {
+        val s = spatializer(context) ?: return
+        val device = headphones(context) ?: return
+        try {
+            if (s.isEnabled && s.compatibleAudioDevices.contains(device)) {
+                s.removeCompatibleAudioDevice(device)
+                s.addCompatibleAudioDevice(device)
+            }
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Cannot reroute media through the spatializer", e)
         }
     }
 

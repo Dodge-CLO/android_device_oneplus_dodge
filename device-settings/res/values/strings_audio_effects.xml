@@ -79,6 +79,8 @@
     <string name="dolby_spatial_summary_off">Off for these headphones</string>
     <string name="dolby_spatial_summary_unavailable">On, but these headphones can\'t use it right now</string>
     <string name="dolby_spatial_summary_no_device">Play to headphones to turn it on</string>
+    <string name="dolby_spatial_stereo_title">Spatialize stereo audio</string>
+    <string name="dolby_spatial_stereo_summary">Give stereo music and videos spatial sound as well, not only multichannel audio</string>
     <string name="dolby_spatial_status_on">Spatial audio</string>
     <string name="dolby_spatial_status_head_tracking">Spatial audio with head tracking</string>
     <string name="dolby_spatial_status_unavailable">Spatial audio unavailable</string>
