@@ -1,2 +1,5 @@
 # Loaded with libAlgoProcess.so (DT_NEEDED), also by apps through the sphal namespace
 /(vendor|odm)/lib(64)?/libapsfixup\.so    u:object_r:same_process_hal_file:s0
+
+# DeviceSettings kernel manager: rebuilds zram0, in the QTI post-boot domain
+/vendor/bin/init\.kernel_manager\.zram\.sh    u:object_r:vendor_qti_init_shell_exec:s0

@@ -1,3 +1,17 @@
 # DeviceSettings: bypass and fast charging
 allow system_app vendor_sysfs_usb_supply:dir search;
 allow system_app vendor_sysfs_usb_supply:file rw_file_perms;
+
+# DeviceSettings: kernel manager
+# CPU: governor and hotplug, frequency limits through msm_performance.
+allow system_app sysfs_devices_system_cpu:file w_file_perms;
+allow system_app vendor_sysfs_msm_perf:file rw_file_perms;
+# GPU: kgsl power levels, devfreq governor, bus split and live load
+allow system_app vendor_sysfs_kgsl:dir r_dir_perms;
+allow system_app vendor_sysfs_kgsl:lnk_file r_file_perms;
+allow system_app vendor_sysfs_kgsl:file rw_file_perms;
+allow system_app { proc_stat vendor_sysfs_kgsl_gpuclk }:file r_file_perms;
+# ZRAM: status only; resizing runs in init's kernel_manager_zram service
+allow system_app sysfs_devices_block:dir search;
+allow system_app sysfs_zram:dir search;
+allow system_app sysfs_zram:file r_file_perms;

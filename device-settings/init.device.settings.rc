@@ -28,3 +28,8 @@ on property:sys.sf.panel_te=1
 
 on property:sys.sf.panel_te=0
     write /sys/kernel/oplus_display/test_te 0
+
+# Kernel manager: the boot restore waits for the QTI post-boot script, which
+# rewrites the governors and builds zram0 itself.
+on property:vendor.post_boot.parsed=1
+    setprop sys.device_settings.post_boot_done 1

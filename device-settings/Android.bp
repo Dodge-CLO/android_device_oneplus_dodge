@@ -51,6 +51,7 @@ android_app {
 
     required: [
         "privapp-permissions-device_settings.xml",
+        "init.kernel_manager.zram.sh",
     ],
 
     optimize: {
