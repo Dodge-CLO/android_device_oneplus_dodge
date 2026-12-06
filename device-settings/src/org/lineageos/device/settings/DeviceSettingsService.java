@@ -36,6 +36,7 @@ import org.lineageos.device.settings.audio.AudioEffects;
 import org.lineageos.device.settings.display.SunlightBoostController;
 import org.lineageos.device.settings.fastcharge.FastChargeController;
 import org.lineageos.device.settings.haptics.OHapticsController;
+import org.lineageos.device.settings.otg.OtgController;
 
 public class DeviceSettingsService extends Service {
     private static final String TAG = "DeviceSettingsService";
@@ -93,6 +94,15 @@ public class DeviceSettingsService extends Service {
         initializeSunlightBoost();
         initializeAodBrightness();
         initializeHaptics();
+        initializeOtg();
+    }
+
+    private void initializeOtg() {
+        try {
+            OtgController.restoreOnBoot(this);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to restore USB OTG", e);
+        }
     }
 
     private void initializeHaptics() {

@@ -190,4 +190,8 @@ public class Constants {
     public static final String KEY_REFRESH_RATE_APPS = "refresh_rate_apps";
     /** 0 = auto: leave the system refresh rate settings untouched */
     public static final int REFRESH_RATE_DEFAULT = 0;
+
+    /* USB OTG */
+    public static final String NODE_USB_OTG = "/sys/class/oplus_chg/usb/otg_switch";
+    public static final String KEY_USB_OTG = "usb_otg_enabled";
 }
