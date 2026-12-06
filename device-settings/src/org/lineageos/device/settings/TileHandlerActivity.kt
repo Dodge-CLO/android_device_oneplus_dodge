@@ -27,6 +27,7 @@ import org.lineageos.device.settings.bypasschrg.BypassChargingActivity
 import org.lineageos.device.settings.bypasschrg.BypassChargingTile
 import org.lineageos.device.settings.display.HbmTile
 import org.lineageos.device.settings.display.PwmTile
+import org.lineageos.device.settings.display.SaturationTileService
 import org.lineageos.device.settings.otg.OtgTileService
 
 class TileHandlerActivity : Activity() {
@@ -82,6 +83,7 @@ class TileHandlerActivity : Activity() {
             HbmTile::class.java.name to DeviceSettingsActivity::class.java,
             PwmTile::class.java.name to DeviceSettingsActivity::class.java,
             OtgTileService::class.java.name to DeviceSettingsActivity::class.java,
+            SaturationTileService::class.java.name to DeviceSettingsActivity::class.java,
         )
     }
 }

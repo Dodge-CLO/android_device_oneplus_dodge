@@ -36,6 +36,7 @@
     <uses-permission android:name="android.permission.DUMP" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.CONFIGURE_DISPLAY_BRIGHTNESS" />
+    <uses-permission android:name="android.permission.ACCESS_SURFACE_FLINGER" />
 
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_SETTINGS" />
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_POSITION" />
@@ -271,6 +272,20 @@
             android:name=".otg.OtgTileService"
             android:icon="@drawable/ic_otg_mode"
             android:label="@string/usb_otg_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <!-- Display Saturation QS Tile -->
+        <service
+            android:name=".display.SaturationTileService"
+            android:icon="@drawable/ic_saturation_tile"
+            android:label="@string/saturation_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>

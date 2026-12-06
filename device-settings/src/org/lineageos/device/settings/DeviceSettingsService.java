@@ -32,6 +32,7 @@ import org.lineageos.device.settings.slider.SliderPopup;
 import org.lineageos.device.settings.display.DisplayModeController;
 import org.lineageos.device.settings.display.HbmController;
 import org.lineageos.device.settings.display.PwmController;
+import org.lineageos.device.settings.display.SaturationController;
 import org.lineageos.device.settings.audio.AudioEffects;
 import org.lineageos.device.settings.display.SunlightBoostController;
 import org.lineageos.device.settings.fastcharge.FastChargeController;
@@ -95,6 +96,15 @@ public class DeviceSettingsService extends Service {
         initializeAodBrightness();
         initializeHaptics();
         initializeOtg();
+        initializeSaturation();
+    }
+
+    private void initializeSaturation() {
+        try {
+            SaturationController.restore(this);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to restore display saturation", e);
+        }
     }
 
     private void initializeOtg() {
