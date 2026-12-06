@@ -167,4 +167,7 @@
     <string name="dolby_device_usb">USB audio</string>
     <string name="dolby_device_earpiece">Earpiece</string>
     <string name="dolby_device_other">Other</string>
+    <!-- Dolby quick settings tile: where the sound plays -->
+    <string name="dolby_tile_speaker">Speaker</string>
+    <string name="dolby_tile_headphones">Headphones</string>
 </resources>
