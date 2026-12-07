@@ -12,3 +12,10 @@ persist.sys.device_settings.zram_algo    u:object_r:exported_system_prop:s0 exac
 sys.device_settings.zram_apply           u:object_r:exported_system_prop:s0 exact string
 # Set by init once the QTI post-boot script finished; gates the boot restore.
 sys.device_settings.post_boot_done       u:object_r:exported_system_prop:s0 exact bool
+
+# Kernel tweaks (DeviceSettings): applied by init on change and at boot.
+persist.sys.device_settings.tcp_cong      u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.io_sched      u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.read_ahead    u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.swappiness    u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.mglru         u:object_r:exported_system_prop:s0 exact string

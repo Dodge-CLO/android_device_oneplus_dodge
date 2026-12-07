@@ -3,3 +3,4 @@
 
 # DeviceSettings kernel manager: rebuilds zram0, in the QTI post-boot domain
 /vendor/bin/init\.kernel_manager\.zram\.sh    u:object_r:vendor_qti_init_shell_exec:s0
+/vendor/bin/init\.kernel_manager\.swappiness\.sh    u:object_r:vendor_qti_init_shell_exec:s0

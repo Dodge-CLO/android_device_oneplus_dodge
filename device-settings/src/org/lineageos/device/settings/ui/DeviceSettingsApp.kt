@@ -5,7 +5,11 @@
  */
 package org.lineageos.device.settings.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +31,7 @@ import org.lineageos.device.settings.ui.screens.GpuScreen
 import org.lineageos.device.settings.ui.screens.HubActions
 import org.lineageos.device.settings.ui.screens.MainScreen
 import org.lineageos.device.settings.ui.screens.OHapticsScreen
+import org.lineageos.device.settings.ui.screens.TweaksScreen
 import org.lineageos.device.settings.ui.screens.AudioEffectsScreen
 import org.lineageos.device.settings.ui.screens.DolbyAppProfilesScreen
 import org.lineageos.device.settings.ui.screens.DolbyAutoEqScreen
@@ -47,7 +52,16 @@ enum class DeviceSettingsDest(val route: String) {
     Cpu("cpu"),
     CoreControl("core_control"),
     Gpu("gpu"),
+    Speaker("speaker"),
+    Tweaks("tweaks"),
 }
+
+// Settings' shared-axis page transition: a short slide with a cross-fade, so
+// pages move like Settings subpages rather than like a new app opening.
+private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
+private const val SLIDE_MS = 450
+private const val FADE_OUT_MS = 90
+private const val FADE_IN_MS = 210
 
 @Composable
 fun DeviceSettingsApp(
@@ -57,9 +71,8 @@ fun DeviceSettingsApp(
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: start.route
-    BackHandler {
-        if (!navController.popBackStack()) onFinish()
-    }
+    // No BackHandler here: NavHost handles back itself (with the predictive
+    // back gesture), and the activity finishes once the stack is empty.
     DeviceSettingsScaffold(
         title = when (route) {
             DeviceSettingsDest.Oreality.route -> stringResource(R.string.audio_effects_title)
@@ -75,6 +88,8 @@ fun DeviceSettingsApp(
             DeviceSettingsDest.Cpu.route -> stringResource(R.string.kernel_cpu_title)
             DeviceSettingsDest.CoreControl.route -> stringResource(R.string.kernel_core_control_title)
             DeviceSettingsDest.Gpu.route -> stringResource(R.string.kernel_gpu_title)
+            DeviceSettingsDest.Speaker.route -> stringResource(R.string.clear_speaker_title)
+            DeviceSettingsDest.Tweaks.route -> stringResource(R.string.tweak_title)
             else -> stringResource(R.string.device_title)
         },
         onBack = {
@@ -85,6 +100,22 @@ fun DeviceSettingsApp(
             navController = navController,
             startDestination = start.route,
             modifier = Modifier.fillMaxSize(),
+            enterTransition = {
+                slideIntoContainer(SlideDirection.Start, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
+                    fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS))
+            },
+            exitTransition = {
+                slideOutOfContainer(SlideDirection.Start, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
+                    fadeOut(tween(FADE_OUT_MS))
+            },
+            popEnterTransition = {
+                slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
+                    fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS))
+            },
+            popExitTransition = {
+                slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
+                    fadeOut(tween(FADE_OUT_MS))
+            },
         ) {
             composable(DeviceSettingsDest.Main.route) {
                 fun open(dest: DeviceSettingsDest) = { navController.navigate(dest.route) }
@@ -99,6 +130,8 @@ fun DeviceSettingsApp(
                         cpu = open(DeviceSettingsDest.Cpu),
                         gpu = open(DeviceSettingsDest.Gpu),
                         charging = open(DeviceSettingsDest.Charging),
+                        speaker = open(DeviceSettingsDest.Speaker),
+                        tweaks = open(DeviceSettingsDest.Tweaks),
                     ),
                 )
             }
@@ -156,6 +189,12 @@ fun DeviceSettingsApp(
             }
             composable(DeviceSettingsDest.OHaptics.route) {
                 OHapticsScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.Speaker.route) {
+                SpeakerScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.Tweaks.route) {
+                TweaksScreen(contentPadding = padding)
             }
         }
     }

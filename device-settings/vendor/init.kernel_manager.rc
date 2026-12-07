@@ -59,3 +59,35 @@ on property:sys.boot_completed=1 && property:vendor.post_boot.parsed=1
     # OPlus charger v2 USB OTG switch (registered async after driver probe)
     chown system system /sys/class/oplus_chg/usb/otg_switch
     chmod 0664 /sys/class/oplus_chg/usb/otg_switch
+
+# Kernel tweaks; empty props leave the vendor values.
+service kernel_manager_swappiness /vendor/bin/init.kernel_manager.swappiness.sh ${persist.sys.device_settings.swappiness:-keep}
+    user root
+    group root system
+    disabled
+    oneshot
+
+on property:persist.sys.device_settings.swappiness=* && property:vendor.post_boot.parsed=1
+    start kernel_manager_swappiness
+
+on property:persist.sys.device_settings.io_sched=* && property:vendor.post_boot.parsed=1
+    write /sys/block/sda/queue/scheduler ${persist.sys.device_settings.io_sched}
+    write /sys/block/sdb/queue/scheduler ${persist.sys.device_settings.io_sched}
+    write /sys/block/sdc/queue/scheduler ${persist.sys.device_settings.io_sched}
+    write /sys/block/sdd/queue/scheduler ${persist.sys.device_settings.io_sched}
+    write /sys/block/sde/queue/scheduler ${persist.sys.device_settings.io_sched}
+    write /sys/block/sdf/queue/scheduler ${persist.sys.device_settings.io_sched}
+
+on property:persist.sys.device_settings.read_ahead=* && property:vendor.post_boot.parsed=1
+    write /sys/block/sda/queue/read_ahead_kb ${persist.sys.device_settings.read_ahead}
+    write /sys/block/sdb/queue/read_ahead_kb ${persist.sys.device_settings.read_ahead}
+    write /sys/block/sdc/queue/read_ahead_kb ${persist.sys.device_settings.read_ahead}
+    write /sys/block/sdd/queue/read_ahead_kb ${persist.sys.device_settings.read_ahead}
+    write /sys/block/sde/queue/read_ahead_kb ${persist.sys.device_settings.read_ahead}
+    write /sys/block/sdf/queue/read_ahead_kb ${persist.sys.device_settings.read_ahead}
+
+on property:persist.sys.device_settings.mglru=* && property:vendor.post_boot.parsed=1
+    write /sys/kernel/mm/lru_gen/enabled ${persist.sys.device_settings.mglru}
+
+on property:persist.sys.device_settings.tcp_cong=* && property:vendor.post_boot.parsed=1
+    write /proc/sys/net/ipv4/tcp_congestion_control ${persist.sys.device_settings.tcp_cong}

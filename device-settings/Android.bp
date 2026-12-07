@@ -41,6 +41,8 @@ android_app {
         "androidx.preference_preference",
         "kotlinx-coroutines-core",
         "kotlin-stdlib",
+        "vendor.aospa.powershare-V1-java",
+        "//hardware/oplus:vendor.oplus.hardware.touch-V2-java",
     ],
 
     kotlincflags: [
@@ -52,6 +54,7 @@ android_app {
     required: [
         "privapp-permissions-device_settings.xml",
         "init.kernel_manager.zram.sh",
+        "init.kernel_manager.swappiness.sh",
     ],
 
     optimize: {

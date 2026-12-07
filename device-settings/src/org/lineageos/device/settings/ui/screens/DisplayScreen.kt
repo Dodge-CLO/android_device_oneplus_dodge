@@ -8,7 +8,12 @@ import android.provider.Settings
 import android.util.Log
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BackHand
 import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Work
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +30,10 @@ import org.lineageos.device.settings.display.AodBrightnessController
 import org.lineageos.device.settings.display.DisplayModeController
 import org.lineageos.device.settings.display.HbmController
 import org.lineageos.device.settings.display.PwmController
+import org.lineageos.device.settings.display.SaturationController
 import org.lineageos.device.settings.display.SunlightBoostController
+import org.lineageos.device.settings.touch.TouchController
+import org.lineageos.device.settings.ui.CustomSeekBar
 import org.lineageos.device.settings.ui.IconListPreference
 import org.lineageos.device.settings.ui.OnResume
 import org.lineageos.device.settings.ui.PrefIcon
@@ -59,6 +67,16 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
     var aodMode by remember { mutableStateOf(aodController.mode) }
     var autoOn by remember { mutableStateOf(isAutoBrightnessOn(context)) }
     var showHbmWarning by remember { mutableStateOf(false) }
+    var saturation by remember { mutableStateOf(SaturationController.getSaved(context)) }
+    val touchSupported = remember { TouchController.isSupported() }
+    var highPolling by remember { mutableStateOf(TouchController.isHighPolling(context)) }
+    var glove by remember { mutableStateOf(TouchController.isGlove(context)) }
+    val pocketSupported = remember {
+        context.resources.getBoolean(com.android.internal.R.bool.config_pocketModeSupported)
+    }
+    var pocket by remember { mutableStateOf(isPocketJudgeOn(context)) }
+
+    fun failed() = Toast.makeText(context, R.string.parts_write_failed, Toast.LENGTH_SHORT).show()
 
     OnResume {
         var hbmEnabled = hbmController.isHbmEnabled
@@ -73,6 +91,8 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
         sunlight = prefs.getBoolean(Constants.KEY_SUNLIGHT_BOOST, true)
         aodMode = aodController.mode
         autoOn = isAutoBrightnessOn(context)
+        saturation = SaturationController.getSaved(context)
+        pocket = isPocketJudgeOn(context)
     }
 
     SettingsScroll(contentPadding) {
@@ -168,6 +188,75 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
                 }
             }
         }
+
+        PreferenceGroup(title = stringResource(R.string.color_category_title)) {
+            item {
+                CustomSeekBar(
+                    title = stringResource(R.string.saturation_title),
+                    summary = stringResource(R.string.saturation_summary),
+                    value = saturation,
+                    min = SaturationController.MIN,
+                    max = SaturationController.MAX,
+                    interval = 5,
+                    defaultValue = SaturationController.DEFAULT,
+                    continuousUpdates = true,
+                    enabled = SaturationController.isSupported(),
+                    formatValue = { context.getString(R.string.parts_percent, it) },
+                    customIcon = { VectorIcon(Icons.Rounded.Palette) },
+                    onValueChange = { level ->
+                        if (SaturationController.set(context, level)) saturation = level else failed()
+                    },
+                )
+            }
+        }
+
+        if (touchSupported) {
+            PreferenceGroup(title = stringResource(R.string.touch_category_title)) {
+                item {
+                    SwitchPreference(
+                        title = stringResource(R.string.touch_high_polling_title),
+                        summary = stringResource(R.string.touch_high_polling_summary),
+                        checked = highPolling,
+                        customIcon = { VectorIcon(Icons.Rounded.TouchApp) },
+                        onCheckedChange = { enable ->
+                            if (TouchController.setHighPolling(context, enable)) highPolling = enable else failed()
+                        },
+                    )
+                }
+                item {
+                    SwitchPreference(
+                        title = stringResource(R.string.touch_glove_title),
+                        summary = stringResource(R.string.touch_glove_summary),
+                        checked = glove,
+                        customIcon = { VectorIcon(Icons.Rounded.BackHand) },
+                        onCheckedChange = { enable ->
+                            if (TouchController.setGlove(context, enable)) glove = enable else failed()
+                        },
+                    )
+                }
+            }
+        }
+
+        if (pocketSupported) {
+            PreferenceGroup(title = stringResource(R.string.screen_off_category_title)) {
+                item {
+                    SwitchPreference(
+                        title = stringResource(R.string.pocket_mode_title),
+                        summary = stringResource(R.string.pocket_mode_summary),
+                        checked = pocket,
+                        customIcon = { VectorIcon(Icons.Rounded.Work) },
+                        onCheckedChange = { enable ->
+                            Settings.System.putInt(
+                                context.contentResolver,
+                                Settings.System.POCKET_JUDGE,
+                                if (enable) 1 else 0,
+                            )
+                            pocket = enable
+                        },
+                    )
+                }
+            }
+        }
     }
 
     if (showHbmWarning) {
@@ -189,3 +278,6 @@ internal fun isAutoBrightnessOn(context: android.content.Context): Boolean =
         Settings.System.SCREEN_BRIGHTNESS_MODE,
         Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL,
     ) == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC
+
+private fun isPocketJudgeOn(context: android.content.Context): Boolean =
+    Settings.System.getInt(context.contentResolver, Settings.System.POCKET_JUDGE, 0) != 0

@@ -10,6 +10,13 @@ sh_binary {
     required: ["init.kernel_manager.rc"],
 }
 
+sh_binary {
+    name: "init.kernel_manager.swappiness.sh",
+    src: "init.kernel_manager.swappiness.sh",
+    vendor: true,
+    required: ["init.kernel_manager.rc"],
+}
+
 prebuilt_etc {
     name: "init.kernel_manager.rc",
     src: "init.kernel_manager.rc",

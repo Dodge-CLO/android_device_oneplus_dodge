@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,6 +46,8 @@ class HubActions(
     val cpu: () -> Unit,
     val gpu: () -> Unit,
     val charging: () -> Unit,
+    val speaker: () -> Unit,
+    val tweaks: () -> Unit,
 )
 
 @Composable
@@ -129,6 +132,12 @@ fun MainScreen(contentPadding: PaddingValues, go: HubActions) {
                         painterResource(R.drawable.ic_slider),
                         go.alertSlider,
                     ),
+                    HubEntry(
+                        stringResource(R.string.clear_speaker_title),
+                        stringResource(R.string.parts_clear_speaker_summary),
+                        painterResource(R.drawable.ic_clear_speaker),
+                        go.speaker,
+                    ),
                 )
             )
         }
@@ -146,6 +155,12 @@ fun MainScreen(contentPadding: PaddingValues, go: HubActions) {
                         stringResource(R.string.hub_gpu_summary),
                         rememberVectorPainter(Icons.Rounded.ViewInAr),
                         go.gpu,
+                    ),
+                    HubEntry(
+                        stringResource(R.string.tweak_title),
+                        stringResource(R.string.hub_tweaks_summary),
+                        rememberVectorPainter(Icons.Rounded.Tune),
+                        go.tweaks,
                     ),
                 )
             )

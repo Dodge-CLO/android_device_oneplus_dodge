@@ -50,6 +50,7 @@
         android:directBootAware="true"
         android:persistent="true"
         android:theme="@style/Theme.DeviceSettings"
+        android:enableOnBackInvokedCallback="true"
         android:exported="true">
 
         <receiver android:name=".BootCompletedReceiver"
@@ -77,9 +78,6 @@
             <intent-filter>
                 <action android:name="com.android.settings.action.EXTRA_SETTINGS" />
             </intent-filter>
-            <meta-data
-                android:name="com.android.settings.new_task"
-                android:value="true" />
             <meta-data
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.system" />
@@ -286,6 +284,20 @@
             android:name=".display.SaturationTileService"
             android:icon="@drawable/ic_saturation_tile"
             android:label="@string/saturation_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+        <!-- Reverse wireless charging QS Tile -->
+        <service
+            android:name=".powershare.PowerShareTile"
+            android:icon="@drawable/ic_powershare"
+            android:label="@string/powershare_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>

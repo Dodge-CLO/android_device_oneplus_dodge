@@ -29,6 +29,7 @@ import org.lineageos.device.settings.display.HbmTile
 import org.lineageos.device.settings.display.PwmTile
 import org.lineageos.device.settings.display.SaturationTileService
 import org.lineageos.device.settings.otg.OtgTileService
+import org.lineageos.device.settings.powershare.PowerShareTile
 
 class TileHandlerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,6 +85,7 @@ class TileHandlerActivity : Activity() {
             PwmTile::class.java.name to DeviceSettingsActivity::class.java,
             OtgTileService::class.java.name to DeviceSettingsActivity::class.java,
             SaturationTileService::class.java.name to DeviceSettingsActivity::class.java,
+            PowerShareTile::class.java.name to DeviceSettingsActivity::class.java,
         )
     }
 }
