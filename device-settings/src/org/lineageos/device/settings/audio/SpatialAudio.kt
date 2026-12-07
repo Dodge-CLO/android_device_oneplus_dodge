@@ -64,6 +64,16 @@ object SpatialAudio {
         }
     }
 
+    private fun mediaDevice(context: Context): AudioDeviceAttributes? {
+        val am = context.getSystemService(AudioManager::class.java) ?: return null
+        return try {
+            am.getDevicesForAttributes(MEDIA).firstOrNull()
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Cannot read the media device", e)
+            null
+        }
+    }
+
     fun state(context: Context): State {
         val s = spatializer(context)
         if (s == null ||
@@ -106,7 +116,8 @@ object SpatialAudio {
     fun applyStereo(context: Context) {
         val want =
             isStereoEnabled(context) &&
-                AudioEffects.getMode(context) != AudioEffects.MODE_OREALITY
+                AudioEffects.getMode(context) != AudioEffects.MODE_OREALITY &&
+                headphones(context) != null
         if (SystemProperties.getBoolean(STEREO_PROP, false) == want) return
         try {
             SystemProperties.set(STEREO_PROP, want.toString())
@@ -120,7 +131,7 @@ object SpatialAudio {
     /** Has the spatializer route playing media again, so the new stereo choice takes effect. */
     private fun reroute(context: Context) {
         val s = spatializer(context) ?: return
-        val device = headphones(context) ?: return
+        val device = mediaDevice(context) ?: return
         try {
             if (s.isEnabled && s.compatibleAudioDevices.contains(device)) {
                 s.removeCompatibleAudioDevice(device)

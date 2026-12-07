@@ -13,6 +13,7 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
+import android.media.Spatializer
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
@@ -107,7 +108,7 @@ object AudioEffects {
             when (getMode(app)) {
                 MODE_DOLBY -> {
                     DolbyController.get(app).setEnabled(true)
-                    setOrealityEnabled(app, false)
+                    setOrealityEnabled(app, false, force = true)
                     retryIfUnavailable(app)
                 }
                 MODE_OREALITY -> {
@@ -116,7 +117,7 @@ object AudioEffects {
                 }
                 else -> {
                     DolbyController.get(app).disable()
-                    setOrealityEnabled(app, false)
+                    setOrealityEnabled(app, false, force = true)
                 }
             }
         }
@@ -146,6 +147,17 @@ object AudioEffects {
                 scheduleReapply(deviceChanged = true)
             }
         })
+        // Switching spatial audio rebuilds the media output, and AudioX comes back on with it.
+        am.spatializer.addOnSpatializerStateChangedListener({ handler.post(it) },
+            object : Spatializer.OnSpatializerStateChangedListener {
+                override fun onSpatializerEnabledChanged(spat: Spatializer, enabled: Boolean) {
+                    scheduleReapply(outputRebuilt = true)
+                }
+
+                override fun onSpatializerAvailableChanged(spat: Spatializer, available: Boolean) {
+                    scheduleReapply(outputRebuilt = true)
+                }
+            })
         am.registerAudioDeviceCallback(object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) {
                 scheduleReapply(deviceChanged = true)
@@ -158,6 +170,7 @@ object AudioEffects {
     }
 
     private var pendingDeviceChange = false
+    private var pendingOutputRebuilt = false
 
     /** Bypass Dolby during calls and VoIP, so the speaker is not left quieter afterwards. */
     fun isCallBypassEnabled(context: Context) = prefs(context).getBoolean(KEY_CALL_BYPASS, true)
@@ -217,8 +230,9 @@ object AudioEffects {
         }, RETRY_DELAY_MS)
     }
 
-    private fun scheduleReapply(deviceChanged: Boolean = false) {
+    private fun scheduleReapply(deviceChanged: Boolean = false, outputRebuilt: Boolean = false) {
         if (deviceChanged) pendingDeviceChange = true
+        if (deviceChanged || outputRebuilt) pendingOutputRebuilt = true
         handler.removeCallbacks(reapply)
         handler.postDelayed(reapply, REAPPLY_DELAY_MS)
     }
@@ -226,18 +240,24 @@ object AudioEffects {
     private fun reapplyNow() {
         val app = appContext ?: return
         val deviceChanged = pendingDeviceChange
+        val outputRebuilt = pendingOutputRebuilt
         pendingDeviceChange = false
+        pendingOutputRebuilt = false
         if (DolbyController.get(app).communicationBypass) {
             if (deviceChanged) pendingDeviceChange = true
+            if (outputRebuilt) pendingOutputRebuilt = true
             return
         }
-        if (deviceChanged) deviceMemory(app).onOutputChanged()
+        if (deviceChanged) {
+            deviceMemory(app).onOutputChanged()
+            SpatialAudio.applyStereo(app)
+        }
         when (getMode(app)) {
             MODE_DOLBY -> {
                 DolbyController.get(app).reapply()
-                if (deviceChanged) setOrealityEnabled(app, false)
+                setOrealityEnabled(app, false, force = outputRebuilt)
             }
-            MODE_OFF -> if (deviceChanged) setOrealityEnabled(app, false)
+            MODE_OFF -> setOrealityEnabled(app, false, force = outputRebuilt)
         }
     }
 
@@ -256,10 +276,17 @@ object AudioEffects {
         }
     }
 
-    private fun setOrealityEnabled(app: Context, enabled: Boolean) {
+    /** With [force], toggle a stale off on and off so AudioEffectCenter really disables AudioX. */
+    private fun setOrealityEnabled(app: Context, enabled: Boolean, force: Boolean = false) {
         withOreality(app) { service ->
             try {
-                if (service != null && service.enabled != enabled) service.setEnabled(enabled)
+                if (service == null) return@withOreality
+                if (service.enabled != enabled) {
+                    service.setEnabled(enabled)
+                } else if (force && !enabled) {
+                    service.setEnabled(true)
+                    service.setEnabled(false)
+                }
             } catch (e: RemoteException) {
                 Log.e(TAG, "AudioEffectCenter call failed", e)
             } catch (e: RuntimeException) {
