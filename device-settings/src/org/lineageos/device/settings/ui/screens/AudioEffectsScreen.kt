@@ -41,6 +41,11 @@ import org.lineageos.device.settings.ui.dolby.Tile
 import org.lineageos.device.settings.ui.dolby.TilePicker
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.SurroundSound
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 
@@ -125,6 +130,14 @@ private fun ColumnScope.CallsControls() {
 // ----- O-Reality -----
 
 private const val OREALITY_MODE_CUSTOM = 6
+
+private fun orealityModeIcon(mode: Int): ImageVector =
+    when (mode) {
+        4 -> Icons.Rounded.SurroundSound
+        5 -> Icons.Rounded.GraphicEq
+        OREALITY_MODE_CUSTOM -> Icons.Rounded.Tune
+        else -> Icons.Rounded.AutoAwesome
+    }
 private const val OREALITY_EQ_MIN = -6
 private const val OREALITY_EQ_MAX = 6
 private val OREALITY_BANDS = listOf(
@@ -229,15 +242,16 @@ private fun ColumnScope.OrealityControls() {
 
     PreferenceGroup(title = stringResource(R.string.oreality_title)) {
         item {
-            IconListPreference(
-                title = stringResource(R.string.oreality_mode_title),
-                options = modeOptions,
-                value = effectMode.toString(),
+            TilePicker(
+                tiles = modeOptions.map { (v, label) ->
+                    Tile(v.toInt(), label, rememberVectorPainter(orealityModeIcon(v.toInt())))
+                },
+                selected = effectMode,
+                columns = 2,
                 enabled = connected,
-                icon = R.drawable.ic_settings_device,
-                onValueChange = { v ->
-                    call { it.setEffectCategory(v.toInt()) }
-                    effectMode = v.toInt()
+                onSelect = { v ->
+                    call { it.setEffectCategory(v) }
+                    effectMode = v
                 },
             )
         }
