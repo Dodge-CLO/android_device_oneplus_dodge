@@ -548,4 +548,12 @@
     <string name="tweak_reset">Reset to defaults</string>
     <string name="tweak_reset_summary">Clear every choice on this page</string>
     <string name="tweak_reset_confirm">Clear all memory, storage and network choices? The device defaults return after a restart.</string>
+
+    <!-- Home tabs (liquid glass bar) -->
+    <string name="tab_display">Display</string>
+    <string name="tab_sound">Sound</string>
+    <string name="tab_performance">Performance</string>
+    <string name="tab_battery">Battery</string>
+    <string name="tab_expand">Show all tabs</string>
+    <string name="hub_haptics_summary">Vibration style and strength</string>
 </resources>
