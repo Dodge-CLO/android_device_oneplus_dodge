@@ -7,6 +7,7 @@ package org.lineageos.device.settings.ui
 
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -121,6 +122,15 @@ fun DeviceSettingsApp(
         popExitTransition = {
             slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
                 fadeOut(tween(FADE_OUT_MS))
+        },
+        // The back gesture scrubs these. NavHost's defaults shrink the page into a
+        // card like an app closing; instead the page follows the finger off the
+        // edge and the one below slides back in, as in Settings.
+        predictivePopEnterTransition = {
+            slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = LinearEasing)) { it / 4 }
+        },
+        predictivePopExitTransition = {
+            slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = LinearEasing))
         },
     ) {
         composable(DeviceSettingsDest.Main.route) {
