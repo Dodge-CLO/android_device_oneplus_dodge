@@ -204,4 +204,9 @@
 
     <!-- O-Haptics: stock OxygenOS waveform for each haptic feedback constant -->
     <string name="config_hapticFeedbackCustomizationFile" translatable="false">/vendor/etc/haptic_feedback_customization.xml</string>
+
+    <!-- Pocket mode: block accidental wakes and touches in a pocket or bag,
+         judged from the proximity and light sensors. Off until enabled. -->
+    <bool name="config_pocketModeSupported">true</bool>
+    <bool name="config_pocketUseLightSensor">true</bool>
 </resources>
