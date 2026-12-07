@@ -21,6 +21,8 @@ import android.os.RemoteException
 import android.os.UserHandle
 import android.util.Log
 import com.oplus.audio.effectcenter.IOplusEffectService
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** Runs one sound enhancement at a time: O-Reality or Dolby Atmos. */
 object AudioEffects {
@@ -32,6 +34,8 @@ object AudioEffects {
     private const val PREFS = "audio_effects"
     private const val KEY_MODE = "mode"
     private const val KEY_LAST_OTHER_MODE = "last_other_mode"
+    private const val KEY_LAST_EFFECT = "last_effect"
+    private const val OREALITY_TIMEOUT_S = 2L
     private const val REAPPLY_DELAY_MS = 500L
     private const val KEY_CALL_BYPASS = "call_bypass"
     private const val COMMUNICATION_RESTORE_DELAY_MS = 8_000L
@@ -93,6 +97,36 @@ object AudioEffects {
         } else {
             setMode(context, MODE_DOLBY)
         }
+    }
+
+    /** Turns the effect off, or back on to the one used last (Audio effects tile). */
+    fun toggleEffects(context: Context) {
+        val mode = getMode(context)
+        if (mode != MODE_OFF) {
+            prefs(context).edit().putInt(KEY_LAST_EFFECT, mode).apply()
+            setMode(context, MODE_OFF)
+        } else {
+            setMode(context, prefs(context).getInt(KEY_LAST_EFFECT, MODE_DOLBY))
+        }
+    }
+
+    /** Blocking, never on the main thread: runs [block] against AudioEffectCenter. */
+    fun <T> withOrealityBlocking(context: Context, block: (IOplusEffectService) -> T): T? {
+        val done = CountDownLatch(1)
+        var result: T? = null
+        withOreality(context.applicationContext) { service ->
+            try {
+                if (service != null) result = block(service)
+            } catch (e: RemoteException) {
+                Log.e(TAG, "AudioEffectCenter call failed", e)
+            } catch (e: RuntimeException) {
+                Log.e(TAG, "AudioEffectCenter call failed", e)
+            } finally {
+                done.countDown()
+            }
+        }
+        done.await(OREALITY_TIMEOUT_S, TimeUnit.SECONDS)
+        return result
     }
 
     /** Enforces the stored mode; on first run, adopts O-Reality's current state instead. */

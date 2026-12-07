@@ -156,7 +156,7 @@
         <service
             android:name=".audio.DolbyTileService"
             android:icon="@drawable/ic_dolby_qs"
-            android:label="@string/dolby_title"
+            android:label="@string/audio_effects_title"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>
@@ -165,7 +165,16 @@
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
+            <!-- Long press opens its panel in the Penguin Control Centre -->
+            <meta-data
+                android:name="com.penguin.systemui.TILE_PANEL"
+                android:value="org.lineageos.device.settings.audiopanel" />
         </service>
+
+        <provider
+            android:name=".audio.AudioPanelProvider"
+            android:authorities="org.lineageos.device.settings.audiopanel"
+            android:exported="true" />
 
         <!-- BypassCharging activity -->
         <activity android:name=".bypasschrg.BypassChargingActivity"

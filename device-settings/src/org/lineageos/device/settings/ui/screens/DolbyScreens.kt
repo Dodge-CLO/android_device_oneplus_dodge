@@ -63,6 +63,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lineageos.device.settings.R
+import org.lineageos.device.settings.audio.AudioIcons
 import org.lineageos.device.settings.audio.AudioEffects
 import org.lineageos.device.settings.audio.DolbyController
 import org.lineageos.device.settings.audio.SpatialAudio
@@ -87,17 +88,6 @@ import org.lineageos.device.settings.ui.dolby.Tile
 import org.lineageos.device.settings.ui.dolby.TilePicker
 import org.lineageos.device.settings.ui.picker.RadioChoiceDialog
 
-private val PROFILE_ICONS = mapOf(
-    0 to Icons.Rounded.AutoAwesome,
-    1 to Icons.Rounded.Movie,
-    2 to Icons.Rounded.MusicNote,
-    3 to Icons.Rounded.SportsEsports,
-    4 to Icons.Rounded.Work,
-    5 to Icons.Rounded.Weekend,
-    6 to Icons.Rounded.Nightlight,
-    8 to Icons.Rounded.RecordVoiceOver,
-)
-
 @Composable
 private fun vector(icon: ImageVector): Painter = rememberVectorPainter(icon)
 
@@ -106,7 +96,7 @@ private fun profileTiles(context: Context): List<Tile<Int>> {
     val names = context.resources.getStringArray(R.array.dolby_profile_entries)
     val values = context.resources.getStringArray(R.array.dolby_profile_values).map { it.toInt() }
     return values.mapIndexed { i, v ->
-        Tile(v, names[i], vector(PROFILE_ICONS[v] ?: Icons.Rounded.Tune))
+        Tile(v, names[i], vector(AudioIcons.dolbyProfile(v)))
     }
 }
 

@@ -22,14 +22,19 @@ class DolbyTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        AudioEffects.toggleDolby(this)
+        AudioEffects.toggleEffects(this)
         update()
     }
 
     private fun update() {
         val tile = qsTile ?: return
         val mode = AudioEffects.getMode(this)
-        tile.state = if (mode == AudioEffects.MODE_DOLBY) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = if (mode != AudioEffects.MODE_OFF) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.label = getString(R.string.audio_effects_title)
+        tile.icon = android.graphics.drawable.Icon.createWithResource(
+            this,
+            if (mode == AudioEffects.MODE_OREALITY) R.drawable.ic_oreality else R.drawable.ic_dolby_qs,
+        )
         // The profile playing now (an app profile may stand in for the user's own) and where
         // the sound goes, so the tile tells what Dolby is doing without opening its page.
         val effect =

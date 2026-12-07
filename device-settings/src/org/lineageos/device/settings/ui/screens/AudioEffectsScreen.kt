@@ -32,6 +32,7 @@ import com.android.axion.compose.preferences.SwitchPreference
 import com.oplus.audio.effectcenter.IOplusEffectService
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.audio.AudioEffects
+import org.lineageos.device.settings.audio.AudioIcons
 import org.lineageos.device.settings.ui.CustomSeekBar
 import org.lineageos.device.settings.ui.IconListPreference
 import org.lineageos.device.settings.ui.OnResume
@@ -41,11 +42,6 @@ import org.lineageos.device.settings.ui.dolby.Tile
 import org.lineageos.device.settings.ui.dolby.TilePicker
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.SurroundSound
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 
@@ -130,14 +126,6 @@ private fun ColumnScope.CallsControls() {
 // ----- O-Reality -----
 
 private const val OREALITY_MODE_CUSTOM = 6
-
-private fun orealityModeIcon(mode: Int): ImageVector =
-    when (mode) {
-        4 -> Icons.Rounded.SurroundSound
-        5 -> Icons.Rounded.GraphicEq
-        OREALITY_MODE_CUSTOM -> Icons.Rounded.Tune
-        else -> Icons.Rounded.AutoAwesome
-    }
 private const val OREALITY_EQ_MIN = -6
 private const val OREALITY_EQ_MAX = 6
 private val OREALITY_BANDS = listOf(
@@ -244,7 +232,7 @@ private fun ColumnScope.OrealityControls() {
         item {
             TilePicker(
                 tiles = modeOptions.map { (v, label) ->
-                    Tile(v.toInt(), label, rememberVectorPainter(orealityModeIcon(v.toInt())))
+                    Tile(v.toInt(), label, rememberVectorPainter(AudioIcons.orealityMode(v.toInt())))
                 },
                 selected = effectMode,
                 columns = 2,
