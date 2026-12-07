@@ -21,6 +21,9 @@ TARGET_SCREEN_DENSITY := 560
 # Rust Binder
 BOARD_KERNEL_CMDLINE += binder.impl=rust
 
+# PowerShare
+TARGET_POWERSHARE_NODE := /proc/wireless/enable_tx
+
 # Properties
 TARGET_ODM_PROP += $(DEVICE_PATH)/properties/odm.prop
 TARGET_PRODUCT_PROP += $(DEVICE_PATH)/properties/product.prop

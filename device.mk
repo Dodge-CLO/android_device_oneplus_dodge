@@ -17,6 +17,13 @@ PRODUCT_PACKAGES += \
     DeviceSettings \
     tri-state-key-calibrate
 
+# PowerShare (reverse wireless charging)
+PRODUCT_PACKAGES += \
+    vendor.aospa.powershare-service
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/init/init.dodge.powershare.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.dodge.powershare.rc
+
 # AirPods
 PRODUCT_PACKAGES += \
     PenguinPods

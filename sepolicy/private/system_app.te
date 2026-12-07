@@ -1,0 +1,2 @@
+# DeviceSettings: reverse wireless charging switch and tile
+hal_client_domain(system_app, hal_aospa_powershare)

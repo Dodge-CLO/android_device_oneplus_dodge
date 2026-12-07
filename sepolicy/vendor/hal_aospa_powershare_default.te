@@ -1,0 +1,3 @@
+# Reverse wireless charging through /proc/wireless/enable_tx
+allow hal_aospa_powershare_default vendor_proc_wireless:dir search;
+allow hal_aospa_powershare_default vendor_proc_wireless:file rw_file_perms;

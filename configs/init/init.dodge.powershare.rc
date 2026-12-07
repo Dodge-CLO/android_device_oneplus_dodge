@@ -1,0 +1,9 @@
+#
+# SPDX-FileCopyrightText: 2026 The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Reverse wireless charging: the powershare HAL runs as system and
+# the wireless driver creates enable_tx as root 0664.
+on property:sys.boot_completed=1
+    chown system system /proc/wireless/enable_tx
