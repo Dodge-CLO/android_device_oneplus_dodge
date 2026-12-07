@@ -16,7 +16,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import org.lineageos.device.settings.R
+import org.lineageos.device.settings.ui.screens.AlertSliderScreen
+import org.lineageos.device.settings.ui.screens.AutoBrightnessScreen
 import org.lineageos.device.settings.ui.screens.BypassChargingScreen
+import org.lineageos.device.settings.ui.screens.ChargingScreen
+import org.lineageos.device.settings.ui.screens.CoreControlScreen
+import org.lineageos.device.settings.ui.screens.CpuScreen
+import org.lineageos.device.settings.ui.screens.DisplayScreen
+import org.lineageos.device.settings.ui.screens.GpuScreen
+import org.lineageos.device.settings.ui.screens.HubActions
 import org.lineageos.device.settings.ui.screens.MainScreen
 import org.lineageos.device.settings.ui.screens.OHapticsScreen
 import org.lineageos.device.settings.ui.screens.AudioEffectsScreen
@@ -32,6 +40,13 @@ enum class DeviceSettingsDest(val route: String) {
     DolbyEqualizer("dolby_equalizer"),
     DolbyAutoEq("dolby_autoeq"),
     DolbyAppProfiles("dolby_app_profiles"),
+    Display("display"),
+    AutoBrightness("auto_brightness"),
+    AlertSlider("alert_slider"),
+    Charging("charging"),
+    Cpu("cpu"),
+    CoreControl("core_control"),
+    Gpu("gpu"),
 }
 
 @Composable
@@ -52,7 +67,15 @@ fun DeviceSettingsApp(
             DeviceSettingsDest.DolbyEqualizer.route -> stringResource(R.string.dolby_eq_title)
             DeviceSettingsDest.DolbyAutoEq.route -> stringResource(R.string.dolby_autoeq_title)
             DeviceSettingsDest.DolbyAppProfiles.route -> stringResource(R.string.app_profiles_title)
-            else -> null
+            DeviceSettingsDest.Bypass.route -> stringResource(R.string.bypass_charging_title)
+            DeviceSettingsDest.Display.route -> stringResource(R.string.display_category_title)
+            DeviceSettingsDest.AutoBrightness.route -> stringResource(R.string.ab_title)
+            DeviceSettingsDest.AlertSlider.route -> stringResource(R.string.notification_slider_category_title)
+            DeviceSettingsDest.Charging.route -> stringResource(R.string.hub_charging_title)
+            DeviceSettingsDest.Cpu.route -> stringResource(R.string.kernel_cpu_title)
+            DeviceSettingsDest.CoreControl.route -> stringResource(R.string.kernel_core_control_title)
+            DeviceSettingsDest.Gpu.route -> stringResource(R.string.kernel_gpu_title)
+            else -> stringResource(R.string.device_title)
         },
         onBack = {
             if (!navController.popBackStack()) onFinish()
@@ -64,11 +87,50 @@ fun DeviceSettingsApp(
             modifier = Modifier.fillMaxSize(),
         ) {
             composable(DeviceSettingsDest.Main.route) {
+                fun open(dest: DeviceSettingsDest) = { navController.navigate(dest.route) }
                 MainScreen(
                     contentPadding = padding,
-                    onOpenBypass = { navController.navigate(DeviceSettingsDest.Bypass.route) },
-                    onOpenOHaptics = { navController.navigate(DeviceSettingsDest.OHaptics.route) },
+                    go = HubActions(
+                        display = open(DeviceSettingsDest.Display),
+                        autoBrightness = open(DeviceSettingsDest.AutoBrightness),
+                        audio = open(DeviceSettingsDest.Oreality),
+                        haptics = open(DeviceSettingsDest.OHaptics),
+                        alertSlider = open(DeviceSettingsDest.AlertSlider),
+                        cpu = open(DeviceSettingsDest.Cpu),
+                        gpu = open(DeviceSettingsDest.Gpu),
+                        charging = open(DeviceSettingsDest.Charging),
+                    ),
                 )
+            }
+            composable(DeviceSettingsDest.Display.route) {
+                DisplayScreen(
+                    contentPadding = padding,
+                    onOpenAutoBrightness = { navController.navigate(DeviceSettingsDest.AutoBrightness.route) },
+                )
+            }
+            composable(DeviceSettingsDest.AutoBrightness.route) {
+                AutoBrightnessScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.AlertSlider.route) {
+                AlertSliderScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.Charging.route) {
+                ChargingScreen(
+                    contentPadding = padding,
+                    onOpenBypass = { navController.navigate(DeviceSettingsDest.Bypass.route) },
+                )
+            }
+            composable(DeviceSettingsDest.Cpu.route) {
+                CpuScreen(
+                    contentPadding = padding,
+                    onOpenCores = { navController.navigate(DeviceSettingsDest.CoreControl.route) },
+                )
+            }
+            composable(DeviceSettingsDest.CoreControl.route) {
+                CoreControlScreen(contentPadding = padding)
+            }
+            composable(DeviceSettingsDest.Gpu.route) {
+                GpuScreen(contentPadding = padding)
             }
             composable(DeviceSettingsDest.Bypass.route) {
                 BypassChargingScreen(contentPadding = padding)

@@ -143,6 +143,7 @@ fun LevelSlider(
     format: (Int) -> String = { it.toString() },
     startLabel: String? = null,
     endLabel: String? = null,
+    step: Int = 1,
 ) {
     var current by remember { mutableFloatStateOf(value.coerceIn(range).toFloat()) }
     LaunchedEffect(value) { current = value.coerceIn(range).toFloat() }
@@ -176,7 +177,11 @@ fun LevelSlider(
         }
         Slider(
             value = current,
-            onValueChange = { current = it.roundToInt().toFloat() },
+            onValueChange = {
+                val s = step.coerceAtLeast(1)
+                current = (range.first + ((it - range.first) / s).roundToInt() * s)
+                    .coerceIn(range).toFloat()
+            },
             onValueChangeFinished = {
                 val picked = current.roundToInt()
                 if (picked != value) onValueChange(picked)

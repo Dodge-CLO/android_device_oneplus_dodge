@@ -34,6 +34,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.DUMP" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.CONFIGURE_DISPLAY_BRIGHTNESS" />
 
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_SETTINGS" />
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_POSITION" />
@@ -175,6 +177,22 @@
             android:name=".audio.AudioPanelProvider"
             android:authorities="org.lineageos.device.settings.audiopanel"
             android:exported="true" />
+
+        <!-- Auto-brightness tuning, listed in Settings > Display -->
+        <activity
+            android:name=".brightness.AutoBrightnessActivity"
+            android:label="@string/ab_title"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.display" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/ab_settings_summary" />
+        </activity>
 
         <!-- BypassCharging activity -->
         <activity android:name=".bypasschrg.BypassChargingActivity"

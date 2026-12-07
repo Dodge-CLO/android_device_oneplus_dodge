@@ -22,6 +22,7 @@ import android.content.Intent;
 import android.os.UserHandle;
 import android.util.Log;
 
+import org.lineageos.device.settings.brightness.AutoBrightness;
 import org.lineageos.device.settings.kernel.KernelController;
 
 public class BootCompletedReceiver extends BroadcastReceiver {
@@ -47,6 +48,11 @@ public class BootCompletedReceiver extends BroadcastReceiver {
                 KernelController.restoreOnBoot(context);
             } catch (Exception e) {
                 Log.e(TAG, "Failed to restore kernel settings", e);
+            }
+            try {
+                AutoBrightness.INSTANCE.restore(context);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to restore the auto-brightness curve", e);
             }
 
             try {
