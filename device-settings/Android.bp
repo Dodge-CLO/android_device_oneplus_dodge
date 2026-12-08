@@ -36,7 +36,6 @@ android_app {
         "androidx.compose.material_material-icons-extended",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
-        "androidx.navigation_navigation-compose",
         "androidx.graphics_graphics-shapes",
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.preference_preference",

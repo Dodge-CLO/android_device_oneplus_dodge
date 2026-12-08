@@ -5,19 +5,13 @@
  */
 package org.lineageos.device.settings.ui
 
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.layout.fillMaxSize
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import org.lineageos.device.settings.DeviceSettingsPageActivity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.ui.screens.AlertSliderScreen
 import org.lineageos.device.settings.ui.screens.AutoBrightnessScreen
@@ -55,13 +49,6 @@ enum class DeviceSettingsDest(val route: String) {
     Tweaks("tweaks"),
 }
 
-// Settings' shared-axis page transition: a short slide with a cross-fade, so
-// pages move like Settings subpages rather than like a new app opening.
-private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
-private const val SLIDE_MS = 450
-private const val FADE_OUT_MS = 90
-private const val FADE_IN_MS = 210
-
 @Composable
 private fun titleOf(route: String): String = when (route) {
     DeviceSettingsDest.Oreality.route -> stringResource(R.string.audio_effects_title)
@@ -82,58 +69,36 @@ private fun titleOf(route: String): String = when (route) {
     else -> stringResource(R.string.device_title)
 }
 
+/** Opens [dest] as its own activity, so pages open and close like Penguin Lab's. */
+fun Context.openDeviceSettingsPage(dest: DeviceSettingsDest) {
+    startActivity(
+        Intent(this, DeviceSettingsPageActivity::class.java)
+            .putExtra(DeviceSettingsPageActivity.EXTRA_DEST, dest.name)
+    )
+}
+
+/** A subpage: large title with a back arrow over [content]. */
+@Composable
+private fun Page(
+    dest: DeviceSettingsDest,
+    onBack: () -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    DeviceSettingsScaffold(title = titleOf(dest.route), onBack = onBack) { padding -> content(padding) }
+}
+
 @Composable
 fun DeviceSettingsApp(
     start: DeviceSettingsDest,
     onFinish: () -> Unit,
 ) {
-    // No BackHandler here: NavHost handles back itself (with the predictive
-    // back gesture), and the activity finishes once the stack is empty.
-    val navController = rememberNavController()
-    fun back() {
-        if (!navController.popBackStack()) onFinish()
-    }
-    fun open(dest: DeviceSettingsDest) = { navController.navigate(dest.route) }
+    // Every page is an activity of its own: opening, closing and the back gesture use the
+    // system activity transitions, the same as Penguin Lab.
+    val context = LocalContext.current
+    fun open(dest: DeviceSettingsDest) = { context.openDeviceSettingsPage(dest) }
 
-    /** A subpage: large title with a back arrow over [content]. */
-    fun androidx.navigation.NavGraphBuilder.page(
-        dest: DeviceSettingsDest,
-        content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
-    ) = composable(dest.route) {
-        DeviceSettingsScaffold(title = titleOf(dest.route), onBack = ::back) { padding -> content(padding) }
-    }
-
-    NavHost(
-        navController = navController,
-        startDestination = start.route,
-        modifier = Modifier.fillMaxSize(),
-        enterTransition = {
-            slideIntoContainer(SlideDirection.Start, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
-                fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS))
-        },
-        exitTransition = {
-            slideOutOfContainer(SlideDirection.Start, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
-                fadeOut(tween(FADE_OUT_MS))
-        },
-        popEnterTransition = {
-            slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
-                fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS))
-        },
-        popExitTransition = {
-            slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = Emphasized)) { it / 10 } +
-                fadeOut(tween(FADE_OUT_MS))
-        },
-        // The back gesture scrubs these. NavHost's defaults shrink the page into a
-        // card like an app closing; instead the page follows the finger off the
-        // edge and the one below slides back in, as in Settings.
-        predictivePopEnterTransition = {
-            slideIntoContainer(SlideDirection.End, tween(SLIDE_MS, easing = LinearEasing)) { it / 4 }
-        },
-        predictivePopExitTransition = {
-            slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS, easing = LinearEasing))
-        },
-    ) {
-        composable(DeviceSettingsDest.Main.route) {
+    when (start) {
+        DeviceSettingsDest.Main ->
             HomeScreen(
                 go = HubActions(
                     autoBrightness = open(DeviceSettingsDest.AutoBrightness),
@@ -148,22 +113,21 @@ fun DeviceSettingsApp(
                 ),
                 onFinish = onFinish,
             )
-        }
-        page(DeviceSettingsDest.Display) { padding ->
+        DeviceSettingsDest.Display -> Page(start, onFinish) { padding ->
             DisplayScreen(contentPadding = padding, onOpenAutoBrightness = open(DeviceSettingsDest.AutoBrightness))
         }
-        page(DeviceSettingsDest.AutoBrightness) { AutoBrightnessScreen(contentPadding = it) }
-        page(DeviceSettingsDest.AlertSlider) { AlertSliderScreen(contentPadding = it) }
-        page(DeviceSettingsDest.Charging) { padding ->
+        DeviceSettingsDest.AutoBrightness -> Page(start, onFinish) { AutoBrightnessScreen(contentPadding = it) }
+        DeviceSettingsDest.AlertSlider -> Page(start, onFinish) { AlertSliderScreen(contentPadding = it) }
+        DeviceSettingsDest.Charging -> Page(start, onFinish) { padding ->
             ChargingScreen(contentPadding = padding, onOpenBypass = open(DeviceSettingsDest.Bypass))
         }
-        page(DeviceSettingsDest.Cpu) { padding ->
+        DeviceSettingsDest.Cpu -> Page(start, onFinish) { padding ->
             CpuScreen(contentPadding = padding, onOpenCores = open(DeviceSettingsDest.CoreControl))
         }
-        page(DeviceSettingsDest.CoreControl) { CoreControlScreen(contentPadding = it) }
-        page(DeviceSettingsDest.Gpu) { GpuScreen(contentPadding = it) }
-        page(DeviceSettingsDest.Bypass) { BypassChargingScreen(contentPadding = it) }
-        page(DeviceSettingsDest.Oreality) { padding ->
+        DeviceSettingsDest.CoreControl -> Page(start, onFinish) { CoreControlScreen(contentPadding = it) }
+        DeviceSettingsDest.Gpu -> Page(start, onFinish) { GpuScreen(contentPadding = it) }
+        DeviceSettingsDest.Bypass -> Page(start, onFinish) { BypassChargingScreen(contentPadding = it) }
+        DeviceSettingsDest.Oreality -> Page(start, onFinish) { padding ->
             AudioEffectsScreen(
                 contentPadding = padding,
                 onOpenDolbyEqualizer = open(DeviceSettingsDest.DolbyEqualizer),
@@ -171,11 +135,11 @@ fun DeviceSettingsApp(
                 onOpenDolbyAppProfiles = open(DeviceSettingsDest.DolbyAppProfiles),
             )
         }
-        page(DeviceSettingsDest.DolbyEqualizer) { DolbyEqualizerScreen(contentPadding = it) }
-        page(DeviceSettingsDest.DolbyAutoEq) { DolbyAutoEqScreen(contentPadding = it) }
-        page(DeviceSettingsDest.DolbyAppProfiles) { DolbyAppProfilesScreen(contentPadding = it) }
-        page(DeviceSettingsDest.OHaptics) { OHapticsScreen(contentPadding = it) }
-        page(DeviceSettingsDest.Speaker) { SpeakerScreen(contentPadding = it) }
-        page(DeviceSettingsDest.Tweaks) { TweaksScreen(contentPadding = it) }
+        DeviceSettingsDest.DolbyEqualizer -> Page(start, onFinish) { DolbyEqualizerScreen(contentPadding = it) }
+        DeviceSettingsDest.DolbyAutoEq -> Page(start, onFinish) { DolbyAutoEqScreen(contentPadding = it) }
+        DeviceSettingsDest.DolbyAppProfiles -> Page(start, onFinish) { DolbyAppProfilesScreen(contentPadding = it) }
+        DeviceSettingsDest.OHaptics -> Page(start, onFinish) { OHapticsScreen(contentPadding = it) }
+        DeviceSettingsDest.Speaker -> Page(start, onFinish) { SpeakerScreen(contentPadding = it) }
+        DeviceSettingsDest.Tweaks -> Page(start, onFinish) { TweaksScreen(contentPadding = it) }
     }
 }
