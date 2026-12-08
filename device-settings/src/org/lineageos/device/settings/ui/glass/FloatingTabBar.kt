@@ -47,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -145,6 +146,7 @@ fun GlassSurface(
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
     val density = LocalDensity.current
+    val look = LocalGlassLook.current
     var origin by remember { mutableStateOf(Offset.Zero) }
     val lens = remember { RuntimeShader(LENS) }
     Box(
@@ -167,13 +169,19 @@ fun GlassSurface(
                         this.shape = shape
                         lens.setFloatUniform("size", size.width, size.height)
                         lens.setFloatUniform("radius", size.height / 2f)
-                        lens.setFloatUniform("depth", with(density) { 14.dp.toPx() })
-                        val blur = with(density) { 10.dp.toPx() }
+                        lens.setFloatUniform(
+                            "depth",
+                            (with(density) { 14.dp.toPx() } * look.refraction).coerceAtLeast(0.5f),
+                        )
+                        val blur = with(density) { 10.dp.toPx() } * look.blur
+                        val bend = RenderEffect.createRuntimeShaderEffect(lens, "content")
                         renderEffect =
-                            RenderEffect.createChainEffect(
-                                    RenderEffect.createRuntimeShaderEffect(lens, "content"),
-                                    RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP),
-                                )
+                            (if (blur > 0.5f) {
+                                    RenderEffect.createChainEffect(
+                                        bend,
+                                        RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP),
+                                    )
+                                } else bend)
                                 .asComposeRenderEffect()
                     }
                     .drawBehind {
@@ -187,17 +195,18 @@ fun GlassSurface(
             Box(
                 Modifier.matchParentSize()
                     .background(
-                        if (dark) colors.surfaceContainerHigh.copy(alpha = 0.55f)
-                        else Color.White.copy(alpha = 0.42f),
+                        if (dark) colors.surfaceContainerHigh.copy(alpha = look.frost(0.55f))
+                        else Color.White.copy(alpha = look.frost(0.42f)),
                         shape,
                     )
+                    .background(look.tintColor(), shape)
                     .drawWithCache {
                         val outline = shape.createOutline(size, layoutDirection, this)
                         val rim =
                             Brush.verticalGradient(
-                                0f to Color.White.copy(alpha = if (dark) 0.42f else 0.95f),
-                                0.5f to Color.White.copy(alpha = if (dark) 0.08f else 0.25f),
-                                1f to Color.White.copy(alpha = if (dark) 0.2f else 0.6f),
+                                0f to Color.White.copy(alpha = look.rim(if (dark) 0.42f else 0.95f)),
+                                0.5f to Color.White.copy(alpha = look.rim(if (dark) 0.08f else 0.25f)),
+                                1f to Color.White.copy(alpha = look.rim(if (dark) 0.2f else 0.6f)),
                             )
                         val stroke = Stroke(width = 1.2.dp.toPx())
                         onDrawBehind { drawOutline(outline, rim, style = stroke) }
@@ -222,7 +231,7 @@ fun FloatingTabBar(
     backdrop: Backdrop,
     modifier: Modifier = Modifier,
     pagePosition: (() -> Float)? = null,
-) {
+) = CompositionLocalProvider(LocalGlassLook provides rememberGlassLook()) {
     AnimatedContent(
         targetState = collapsed,
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp),

@@ -67,11 +67,13 @@ import org.lineageos.device.settings.ui.OnResume
 import org.lineageos.device.settings.ui.arrayOptions
 import org.lineageos.device.settings.ui.defaultPrefs
 import org.lineageos.device.settings.ui.glass.FloatingTabBar
+import org.lineageos.device.settings.ui.glass.GlassPlaces
 import org.lineageos.device.settings.ui.glass.LabEntry
 import org.lineageos.device.settings.ui.glass.TabBarClearance
 import org.lineageos.device.settings.ui.glass.TabItem
 import org.lineageos.device.settings.ui.glass.backdropSource
 import org.lineageos.device.settings.ui.glass.rememberBackdrop
+import org.lineageos.device.settings.ui.glass.rememberGlassPlace
 
 /** Where the home tabs lead. */
 class HubActions(
@@ -176,7 +178,7 @@ fun HomeScreen(go: HubActions, onFinish: () -> Unit) {
                         }
                     }
                 },
-                glass = true,
+                glass = rememberGlassPlace(GlassPlaces.DEVICE_SETTINGS),
                 collapsed = collapsed,
                 onExpand = { collapsed = false },
                 backdrop = backdrop,

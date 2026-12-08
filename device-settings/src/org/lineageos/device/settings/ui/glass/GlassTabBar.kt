@@ -138,6 +138,7 @@ internal fun GlassTabBar(
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
+    val look = LocalGlassLook.current
     // The gesture below outlives recompositions, so it reads these through state.
     val current by rememberUpdatedState(selected)
     val select by rememberUpdatedState(onSelect)
@@ -240,7 +241,11 @@ internal fun GlassTabBar(
             fun RuntimeShader.configure(f: LensFrame) {
                 setFloatUniform("size", f.w, f.h)
                 setFloatUniform("radius", f.h / 2f)
-                setFloatUniform("depth", with(density) { (7.dp + 7.dp * f.swell).toPx() })
+                setFloatUniform(
+                    "depth",
+                    (with(density) { (7.dp + 7.dp * f.swell).toPx() } * look.refraction)
+                        .coerceAtLeast(0.5f),
+                )
                 setFloatUniform("zoom", 1f + 0.2f * f.swell)
                 setFloatUniform("chroma", with(density) { 2.5.dp.toPx() } * f.swell)
             }
@@ -263,9 +268,9 @@ internal fun GlassTabBar(
                         val outline = Pill.createOutline(size, layoutDirection, this)
                         val rim =
                             Brush.verticalGradient(
-                                0f to Color.White.copy(alpha = if (dark) 0.5f else 0.95f),
-                                0.5f to Color.White.copy(alpha = 0.15f + 0.2f * s),
-                                1f to Color.White.copy(alpha = if (dark) 0.3f else 0.6f),
+                                0f to Color.White.copy(alpha = look.rim(if (dark) 0.5f else 0.95f)),
+                                0.5f to Color.White.copy(alpha = look.rim(0.15f + 0.2f * s)),
+                                1f to Color.White.copy(alpha = look.rim(if (dark) 0.3f else 0.6f)),
                             )
                         drawOutline(outline, rim, style = Stroke((1f + 0.6f * s).dp.toPx()))
                     }
@@ -277,7 +282,7 @@ internal fun GlassTabBar(
                         .graphicsLayer {
                             val f = frame()
                             backShader.configure(f)
-                            val blur = (10.dp * (1f - f.swell) + 4.dp * f.swell).toPx()
+                            val blur = (10.dp * (1f - f.swell) + 4.dp * f.swell).toPx() * look.blur
                             val bubble = RenderEffect.createRuntimeShaderEffect(backShader, "content")
                             renderEffect =
                                 (if (blur > 0.5f) {
@@ -300,7 +305,8 @@ internal fun GlassTabBar(
                 Box(
                     Modifier.fillMaxSize().drawBehind {
                         val s = swell.value
-                        drawRect(frost.copy(alpha = (if (dark) 0.5f else 0.55f) * (1f - s) + 0.22f * s))
+                        drawRect(frost.copy(alpha = look.frost((if (dark) 0.5f else 0.55f) * (1f - s) + 0.22f * s)))
+                        drawRect(look.tintColor())
                         drawRect(accent.copy(alpha = 0.10f * (1f - s)))
                     }
                 )
