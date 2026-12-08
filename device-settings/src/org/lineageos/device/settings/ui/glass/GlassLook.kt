@@ -69,25 +69,6 @@ data class GlassLook(
     }
 }
 
-/**
- * Places that draw their own Liquid Glass, each switched on its own, apart from the system's
- * surfaces. A new place only needs an id here and a check of [isOn] where it draws.
- */
-object GlassPlaces {
-    const val LAB = "lab"
-    const val DEVICE_SETTINGS = "device_settings"
-    const val DIALER = "dialer"
-
-    fun key(place: String) = "penguin_liquid_glass_place_$place"
-
-    fun isOn(context: Context, place: String) =
-        Settings.Secure.getInt(context.contentResolver, key(place), 1) != 0
-
-    fun setOn(context: Context, place: String, on: Boolean) {
-        Settings.Secure.putInt(context.contentResolver, key(place), if (on) 1 else 0)
-    }
-}
-
 val LocalGlassLook = compositionLocalOf { GlassLook() }
 
 /** Calls [read] again whenever one of [keys] changes. */
@@ -117,7 +98,3 @@ private fun <T> rememberSecure(keys: List<String>, read: (Context) -> T): T {
 
 @Composable
 fun rememberGlassLook(): GlassLook = rememberSecure(GlassLook.KEYS) { GlassLook.read(it.contentResolver) }
-
-@Composable
-fun rememberGlassPlace(place: String): Boolean =
-    rememberSecure(listOf(GlassPlaces.key(place))) { GlassPlaces.isOn(it, place) }
