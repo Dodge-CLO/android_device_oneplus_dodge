@@ -41,18 +41,35 @@ fun TweaksScreen(contentPadding: PaddingValues) {
     var confirmReset by remember { mutableStateOf(false) }
     val systemDefault = stringResource(R.string.tweak_default)
 
-    fun label(tweak: Tweak, v: String): String = when {
-        v.isEmpty() -> systemDefault
-        tweak == Tweak.READ_AHEAD -> context.getString(R.string.tweak_kb, v.toInt())
-        tweak == Tweak.MGLRU -> context.getString(if (v == "y") R.string.tweak_on else R.string.tweak_off)
-        tweak == Tweak.TCP -> v.uppercase()
+    // What the phone uses when nothing is set: this build's post-boot script and kernel config,
+    // and for the I/O scheduler the kernel's own pick, read live.
+    fun stockValue(tweak: Tweak): String? = when (tweak) {
+        Tweak.SWAPPINESS -> "100"
+        Tweak.MGLRU -> "y"
+        Tweak.READ_AHEAD -> "512"
+        Tweak.TCP -> "cubic"
+        Tweak.IO_SCHED -> liveScheduler()
+    }
+
+    fun valueLabel(tweak: Tweak, v: String): String = when (tweak) {
+        Tweak.READ_AHEAD -> context.getString(R.string.tweak_kb, v.toInt())
+        Tweak.MGLRU -> context.getString(if (v == "y") R.string.tweak_on else R.string.tweak_off)
+        Tweak.TCP -> v.uppercase()
         else -> v
     }
+
+    fun label(tweak: Tweak, v: String): String =
+        if (v.isNotEmpty()) {
+            valueLabel(tweak, v)
+        } else {
+            stockValue(tweak)?.let { context.getString(R.string.tweak_default_value, valueLabel(tweak, it)) }
+                ?: systemDefault
+        }
 
     @Composable
     fun Choice(tweak: Tweak, title: Int, icon: ImageVector) {
         val current = values[tweak].orEmpty()
-        val options = listOf("" to systemDefault) + tweak.options.map { it to label(tweak, it) }
+        val options = listOf("" to label(tweak, "")) + tweak.options.map { it to label(tweak, it) }
         ChoicePreference(
             title = stringResource(title),
             summary = label(tweak, current),
@@ -114,3 +131,12 @@ fun TweaksScreen(contentPadding: PaddingValues) {
         )
     }
 }
+
+/** The scheduler the kernel picked for the main storage, e.g. "none" from "[none] mq-deadline". */
+private fun liveScheduler(): String? =
+    runCatching {
+            java.io.File("/sys/block/sda/queue/scheduler").readText().let {
+                Regex("""\[(\S+)]""").find(it)?.groupValues?.get(1)
+            }
+        }
+        .getOrNull()

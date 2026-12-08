@@ -243,7 +243,9 @@ fun AutoBrightnessScreen(contentPadding: PaddingValues) {
         // ----- Learning -----
         PreferenceGroup(title = stringResource(R.string.ab_learning_title)) {
             item {
-                val systemDefault = stringResource(R.string.ab_memory_default)
+                // config_autoBrightnessShortTermModelTimeout: 300000 ms.
+                val systemDefault =
+                    stringResource(R.string.ab_memory_default_value, minutes(STOCK_MEMORY_MINUTES))
                 LevelSlider(
                     title = stringResource(R.string.ab_memory),
                     summary = stringResource(R.string.ab_memory_summary),
@@ -404,4 +406,6 @@ private fun seconds(ms: Int): String {
 private fun millis(ms: Int) = "$ms ms"
 private fun luxValue(v: Int) = "$v lx"
 private fun minutes(v: Int) = "$v min"
+
+private const val STOCK_MEMORY_MINUTES = 5
 private fun percentPerSecond(v: Int) = "$v%/s"

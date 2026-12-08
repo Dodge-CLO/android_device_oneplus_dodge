@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "System default" with the value the phone uses when nothing is set. -->
+<resources>
+    <string name="tweak_default_value">System default (%1$s)</string>
+    <string name="ab_memory_default_value">System default (%1$s)</string>
+</resources>
