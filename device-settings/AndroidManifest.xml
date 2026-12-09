@@ -181,21 +181,10 @@
             android:authorities="org.lineageos.device.settings.audiopanel"
             android:exported="true" />
 
-        <!-- Auto-brightness tuning, listed in Settings > Display -->
         <activity
             android:name=".brightness.AutoBrightnessActivity"
             android:label="@string/ab_title"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
-            </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.display" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/ab_settings_summary" />
-        </activity>
+            android:exported="false" />
 
         <!-- BypassCharging activity -->
         <activity android:name=".bypasschrg.BypassChargingActivity"
