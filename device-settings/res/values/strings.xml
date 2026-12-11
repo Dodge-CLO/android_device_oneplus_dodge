@@ -93,13 +93,13 @@
     <string name="bypass_charging_category_title" translatable="false">@string/bypass_charging_title</string>
     <string name="bypass_charging_title">Bypass charging</string>
     <string name="bypass_charging_summary">Supply power directly to the phone</string>
-    <string name="bypass_charging_info_title">Bypass charging supplies power directly to the board, instead of the battery, helping to reduce device heat, when running demanding applications like games.</string>
+    <string name="bypass_charging_info_title">Powers the phone straight from the charger instead of the battery, so it stays cooler in games.</string>
     <string name="bypass_charging_unavailable">Bypass charging is not supported on this device</string>
     <string name="bypass_charging_enabled">Enabled</string>
     <string name="bypass_charging_disabled">Disabled</string>
-    <string name="bypass_charging_error">It was not possible to change Bypass Charging status. Please, try again later.</string>
+    <string name="bypass_charging_error">Couldn\'t change bypass charging. Try again.</string>
     <string name="bypass_charging_target_title">Target level</string>
-    <string name="bypass_charging_target_summary">Battery will charge until it reaches target level, then bypass charging will be activated.</string>
+    <string name="bypass_charging_target_summary">Charges to this level first, then switches to bypass charging.</string>
     <string name="bypass_charging_waiting">Waiting for target level</string>
     <string name="bypass_charging_waiting_for_target">Waiting to reach %d%%</string>
     <string name="bypass_charging_waiting_for_app">Waiting to reach %2$d%% for %1$s</string>
@@ -107,10 +107,10 @@
     <string name="bypass_charging_progress">Charging: %1$d%% / %2$d%%</string>
     <string name="bypass_charging_progress_for_app">Charging for %3$s: %1$d%% / %2$d%%</string>
     <string name="bypass_charging_progress_for_app_fallback">Charging for app: %1$d%% / %2$d%%</string>
-    <string name="bypass_charging_app_picker_title">Auto-enable bypass charging for the following apps</string>
-    <string name="add_bypass_charging_package_title">Add app to the bypass list</string>
+    <string name="bypass_charging_app_picker_title">Turn on bypass charging for these apps</string>
+    <string name="add_bypass_charging_package_title">Add app</string>
     <string name="bypass_app_monitor_title">Bypass charging monitor service</string>
-    <string name="bypass_app_monitor_desc">Checking if bypass charging should be enabled for currently active app</string>
+    <string name="bypass_app_monitor_desc">Turns on bypass charging when a listed app is open</string>
     <!-- Bypass notification text -->
     <string name="bypass_notif_idle">Status: idle</string>
     <!-- Global ON -->
@@ -153,7 +153,7 @@
 
     <!-- GameBar -->
     <string name="game_bar_title">GameBar</string>
-    <string name="game_bar_summary">Enable the system overlay (FPS, Temp, etc.)</string>
+    <string name="game_bar_summary">Show FPS, temperature and usage on screen</string>
     <string name="overlay_permission_required">Overlay permission is required</string>
     <string name="overlay_permission_granted">Overlay permission granted</string>
     <string name="overlay_permission_denied">Overlay permission denied</string>
@@ -263,17 +263,17 @@
 
     <!-- One-Pulse PWM (Classic) mode -->
     <string name="onepulse_pwm_mode_title">One-Pulse PWM</string>
-    <string name="onepulse_pwm_mode_summary">Enable One-Pulse (high frequency) PWM to reduce display flicker at mid or high brightness levels</string>
+    <string name="onepulse_pwm_mode_summary">Reduces flicker at medium and high brightness</string>
 
     <!-- HBM -->
     <string name="hbm_category_title" translatable="false">@string/hbm_title</string>
     <string name="hbm_title">HBM</string>
-    <string name="hbm_summary">High Brightness Mode</string>
+    <string name="hbm_summary">High brightness mode</string>
     <string name="sunlight_boost_title">Auto sunlight boost</string>
-    <string name="sunlight_boost_summary">Boost to peak panel brightness in direct sunlight (above 40,000 lux), like stock. Releases below 20,000 lux</string>
-    <string name="hbm_unavailable">High Brightness Mode is not supported on this device</string>
+    <string name="sunlight_boost_summary">Goes to peak brightness in direct sunlight and back when it gets darker</string>
+    <string name="hbm_unavailable">High brightness mode isn\'t supported on this device</string>
     <string name="hbm_warning_title">Warning</string>
-    <string name="hbm_warning_summary">HBM accelerates cumulative panel degradation. So use it only when necessary and for short periods of time.\n</string>
+    <string name="hbm_warning_summary">High brightness wears the screen faster. Use it only when you need it.</string>
     <string name="hbm_btn_enable">Enable</string>
     <string name="hbm_warning_dont_show_again">Don\'t show this warning again</string>
 
@@ -286,15 +286,15 @@
     <!-- Refresh Rate Settings -->
     <string name="refresh_rate_title">Refresh rate</string>
     <string name="refresh_rate_app_title">Per-App Refresh Rate</string>
-    <string name="refresh_rate_app_summary">Customize refresh rate per application</string>
+    <string name="refresh_rate_app_summary">Set a refresh rate for each app</string>
     <string name="refresh_rate_settings">Display Refresh Rate</string>
     <string name="refresh_rate_global_title">Global Refresh Rate</string>
     <string name="refresh_rate_global_summary">Default refresh rate for all apps</string>
     <string name="refresh_rate_overrides_title">Per-App Overrides</string>
     <string name="refresh_rate_app_title_dialog">Select Refresh Rate</string>
-    <string name="no_app_overrides">No app-specific overrides configured</string>
+    <string name="no_app_overrides">No apps added</string>
     <string name="ltpo_title">LTPO (adaptive refresh rate)</string>
-    <string name="ltpo_summary">Allow the panel to self-refresh at low rates (down to 1 Hz) when the screen is idle, saving power</string>
+    <string name="ltpo_summary">Lets the screen drop to 1 Hz when nothing is moving, to save battery</string>
     <string name="ltpo_tile_label">LTPO</string>
     <string name="ltpo_tile_description">Toggle adaptive (LTPO) refresh rate</string>
     <string name="ltpo_adaptive">Adaptive</string>
@@ -319,7 +319,7 @@
     <!-- O-Reality audio (OPlus AudioX) -->
     <string name="oreality_title">O-Reality audio</string>
     <string name="oreality_enable_summary">Enhance the sound of speakers and headphones</string>
-    <string name="oreality_unavailable">The audio effect service is not available</string>
+    <string name="oreality_unavailable">Audio effects aren\'t available right now</string>
     <string name="oreality_mode_title">Sound effect</string>
     <string name="oreality_mode_smart">Smart</string>
     <string name="oreality_mode_immersive">Immersive</string>
@@ -356,12 +356,12 @@
 
     <!-- Auto brightness -->
     <string name="ab_title">Auto brightness</string>
-    <string name="ab_settings_summary">Curve, response speed, sensitivity and transitions</string>
-    <string name="ab_entry_on">On · tune the curve and response</string>
+    <string name="ab_settings_summary">Curve, speed, sensitivity and transitions</string>
+    <string name="ab_entry_on">On</string>
     <string name="ab_entry_off">Off</string>
     <string name="ab_hero_live">%1$s lux · screen at %2$d%%</string>
     <string name="ab_hero_off">Auto brightness is off</string>
-    <string name="ab_hero_detail">Every control here applies at once and stays across reboots</string>
+    <string name="ab_hero_detail">Changes apply right away</string>
     <string name="ab_enable_title">Adaptive brightness</string>
     <string name="ab_enable_summary">Adjust the screen to the light around you</string>
     <string name="ab_default">Default: %1$s</string>
@@ -386,9 +386,9 @@
     <string name="ab_darken_debounce">Dim delay</string>
     <string name="ab_darken_debounce_summary">How long the light must stay darker before the screen follows</string>
     <string name="ab_horizon_short">Short light average</string>
-    <string name="ab_horizon_short_summary">Window for the fast light reading; longer ignores flicker and shadows</string>
+    <string name="ab_horizon_short_summary">Higher values ignore brief shadows and flicker</string>
     <string name="ab_horizon_long">Long light average</string>
-    <string name="ab_horizon_long_summary">Window for the steady light reading the screen settles on</string>
+    <string name="ab_horizon_long_summary">Higher values make the screen settle more slowly</string>
     <string name="ab_sensor_rate">Sensor rate</string>
     <string name="ab_sensor_rate_summary">How often the light sensor is read</string>
 
@@ -398,9 +398,9 @@
     <string name="ab_darken_min">Minimum drop</string>
     <string name="ab_darken_min_summary">Ignore darker light below this change</string>
     <string name="ab_brighten_scale">Brighten threshold</string>
-    <string name="ab_brighten_scale_summary">Scales how much brighter the light must get; higher is calmer</string>
+    <string name="ab_brighten_scale_summary">Higher values make the screen brighten less often</string>
     <string name="ab_darken_scale">Dim threshold</string>
-    <string name="ab_darken_scale_summary">Scales how much darker the light must get; higher is calmer</string>
+    <string name="ab_darken_scale_summary">Higher values make the screen dim less often</string>
     <string name="ab_level_threshold">Screen change threshold</string>
     <string name="ab_level_threshold_summary">Skip brightness changes smaller than this</string>
 
@@ -416,13 +416,13 @@
 
     <string name="ab_learning_title">Learning</string>
     <string name="ab_memory">Remember my adjustments</string>
-    <string name="ab_memory_summary">How long a slider change keeps steering the curve</string>
+    <string name="ab_memory_summary">How long your brightness slider changes are kept</string>
     <string name="ab_memory_default">System default</string>
     <string name="ab_forget">Forget my adjustments</string>
-    <string name="ab_forget_summary">Drop what was learned from the brightness slider</string>
+    <string name="ab_forget_summary">Clear what was learned from the brightness slider</string>
     <string name="ab_reset">Reset auto brightness</string>
-    <string name="ab_reset_summary">Back to the stock curve and timings</string>
-    <string name="ab_note">Delays and averages decide when the screen reacts; thresholds decide how big a change must be; transitions decide how smoothly it moves.</string>
+    <string name="ab_reset_summary">Go back to the stock curve and timings</string>
+    <string name="ab_note">Delays and thresholds decide when the screen reacts. Transitions decide how fast it changes.</string>
 
     <!-- Kernel manager -->
     <string name="kernel_cpu_title">CPU &amp; memory</string>
@@ -431,7 +431,7 @@
     <string name="kernel_frequency_title">Frequency</string>
     <string name="kernel_general_title">General</string>
     <string name="kernel_unavailable">Unavailable</string>
-    <string name="kernel_write_failed">The kernel refused the change</string>
+    <string name="kernel_write_failed">Couldn\'t apply this value</string>
     <string name="kernel_cores_online">%1$d of %2$d cores online</string>
     <string name="kernel_cpu_usage">CPU load</string>
     <string name="kernel_cpu_usage_now">%1$d%% load</string>
@@ -442,10 +442,10 @@
     <string name="kernel_cluster_offline">Offline</string>
     <string name="kernel_cpu_min_title">Minimum frequency</string>
     <string name="kernel_cpu_max_title">Maximum frequency</string>
-    <string name="kernel_cpu_max_limited">%1$s · held at %2$s by thermals</string>
+    <string name="kernel_cpu_max_limited">%1$s · limited to %2$s by heat</string>
     <string name="kernel_cpu_governor_title">Governor</string>
     <string name="kernel_core_control_title">Core control</string>
-    <string name="kernel_core_control_note">Turning cores off saves power but slows heavy work. The first core always stays on.</string>
+    <string name="kernel_core_control_note">Turning off cores saves battery but slows down heavy tasks. CPU 0 always stays on.</string>
     <string name="kernel_core_title">CPU %1$d</string>
     <string name="kernel_core_offline">Offline</string>
     <string name="kernel_zram_title">ZRAM</string>
@@ -454,7 +454,7 @@
     <string name="kernel_zram_applying">Applying…</string>
     <string name="kernel_zram_algorithm_title">Compression</string>
     <string name="kernel_zram_apply">Apply ZRAM</string>
-    <string name="kernel_zram_apply_summary">Rebuilds swap with the new size; apps in the background may reload</string>
+    <string name="kernel_zram_apply_summary">Background apps may restart</string>
     <string name="kernel_zram_apply_none">No changes to apply</string>
     <string name="kernel_gpu_usage">GPU load</string>
     <string name="kernel_gpu_usage_now">%1$d%% load</string>
@@ -463,33 +463,33 @@
     <string name="kernel_gpu_max_title">Maximum frequency</string>
     <string name="kernel_gpu_governor_title">Governor</string>
     <string name="kernel_gpu_bus_split">Bus split</string>
-    <string name="kernel_gpu_bus_split_summary">Let the memory bus scale apart from the GPU clock</string>
+    <string name="kernel_gpu_bus_split_summary">Scale the memory bus separately from the GPU</string>
     <string name="kernel_apply_on_boot_title">Apply at boot</string>
-    <string name="kernel_apply_on_boot_summary">Restore these values after every restart</string>
+    <string name="kernel_apply_on_boot_summary">Keep these values after restarting</string>
     <string name="kernel_reset_title">Reset to defaults</string>
-    <string name="kernel_reset_summary">Stock frequencies, governors, cores and ZRAM</string>
-    <string name="kernel_reset_confirm">Restore every CPU, GPU and ZRAM setting to its stock value?</string>
+    <string name="kernel_reset_summary">Go back to stock frequencies, governors, cores and ZRAM</string>
+    <string name="kernel_reset_confirm">Reset all CPU, GPU and ZRAM settings?</string>
     <string name="kernel_reset_button">Reset</string>
-    <string name="kernel_note">Limits that are too low make the device slow; limits that are too high make it run hot. Thermal throttling still applies.</string>
+    <string name="kernel_note">Low limits slow the phone down and high limits make it run hot. Thermal limits still apply.</string>
 
-    <string name="parts_write_failed">Could not apply the setting</string>
+    <string name="parts_write_failed">Couldn\'t apply this setting</string>
     <string name="parts_unavailable">Unavailable</string>
     <!-- USB OTG -->
     <string name="usb_otg_title">USB OTG</string>
-    <string name="usb_otg_summary">Enable USB host mode for connected accessories</string>
+    <string name="usb_otg_summary">Use USB drives, keyboards and other accessories</string>
     <string name="parts_reset_button">Reset</string>
     <string name="parts_percent">%1$d%%</string>
 
     <!-- Display Saturation -->
     <string name="saturation_title">Display saturation</string>
-    <string name="saturation_summary">Adjust color intensity across the display.</string>
+    <string name="saturation_summary">Make colors more or less vivid</string>
     <string name="saturation_decrease">−5%</string>
     <string name="saturation_increase">+5%</string>
-    <string name="parts_clear_speaker_summary">Play a tone through the built-in speaker</string>
+    <string name="parts_clear_speaker_summary">Push water and dust out of the speaker</string>
     <!-- Clear Speaker -->
     <string name="clear_speaker_title">Clear Speaker</string>
-    <string name="speaker_cycle_summary">Plays a 30-second tone through the built-in speaker at the current media volume.</string>
-    <string name="speaker_unavailable">Could not play through the built-in speaker</string>
+    <string name="speaker_cycle_summary">Plays a 30-second tone to push water and dust out of the speaker. Uses your media volume.</string>
+    <string name="speaker_unavailable">Couldn\'t play the tone</string>
     <string name="speaker_start">Start</string>
     <string name="speaker_stop">Stop</string>
     <string name="speaker_remaining">%1$d s remaining</string>
@@ -523,16 +523,16 @@
     <string name="color_category_title">Color</string>
     <string name="touch_category_title">Touch</string>
     <string name="touch_high_polling_title">High touch polling rate</string>
-    <string name="touch_high_polling_summary">Sample touch at 360 Hz for lower input latency in games. Uses a little more power</string>
+    <string name="touch_high_polling_summary">Faster touch response in games. Uses slightly more battery</string>
     <string name="touch_glove_title">Glove mode</string>
-    <string name="touch_glove_summary">Raise touch sensitivity so the screen works through thin gloves</string>
+    <string name="touch_glove_summary">Use the screen while wearing thin gloves</string>
     <string name="screen_off_category_title">Pocket</string>
     <string name="pocket_mode_title">Pocket mode</string>
-    <string name="pocket_mode_summary">Ignore wake-ups and touches while the phone is in a pocket or bag</string>
+    <string name="pocket_mode_summary">Prevents accidental touches in a pocket or bag</string>
 
     <!-- Kernel tweaks -->
     <string name="tweak_title">Memory &amp; network</string>
-    <string name="tweak_note">These settings are applied by the system at every boot. System default keeps the values the device ships with; switching back to it takes effect after a restart.</string>
+    <string name="tweak_note">System default keeps the phone\'s own values. Switching back to it takes effect after a restart.</string>
     <string name="tweak_default">System default</string>
     <string name="tweak_on">On</string>
     <string name="tweak_off">Off</string>
@@ -546,8 +546,8 @@
     <string name="tweak_network_title">Network</string>
     <string name="tweak_tcp">TCP congestion control</string>
     <string name="tweak_reset">Reset to defaults</string>
-    <string name="tweak_reset_summary">Clear every choice on this page</string>
-    <string name="tweak_reset_confirm">Clear all memory, storage and network choices? The device defaults return after a restart.</string>
+    <string name="tweak_reset_summary">Go back to system defaults</string>
+    <string name="tweak_reset_confirm">Reset memory, storage and network settings? Defaults return after a restart.</string>
 
     <!-- Home tabs (liquid glass bar) -->
     <string name="tab_display">Display</string>

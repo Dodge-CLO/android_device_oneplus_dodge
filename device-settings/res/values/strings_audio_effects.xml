@@ -40,10 +40,10 @@
     <string name="dolby_bass_curve_punch">Punch</string>
     <string name="dolby_bass_level">Bass level</string>
     <string name="dolby_mid_enhancer">Mid enhancer</string>
-    <string name="dolby_mid_enhancer_summary">Enhances mid-frequency sounds for clearer vocals and instruments</string>
+    <string name="dolby_mid_enhancer_summary">Clearer vocals and instruments</string>
     <string name="dolby_mid_level">Mid level</string>
     <string name="dolby_treble_enhancer">Treble enhancer</string>
-    <string name="dolby_treble_enhancer_summary">Enhances high-frequency sounds for clearer treble</string>
+    <string name="dolby_treble_enhancer_summary">Clearer high notes</string>
     <string name="dolby_treble_level">Treble level</string>
     <string name="dolby_bass_summary">Deeper, fuller bass</string>
     <string name="dolby_leveler_title">Volume leveler</string>
@@ -51,7 +51,7 @@
     <string name="dolby_optimizer_title">Audio optimizer</string>
     <string name="dolby_earbud_title">Earbud tuning</string>
     <string name="dolby_earbud_default">Dolby default</string>
-    <string name="dolby_optimizer_summary">Dolby\'s headphone tuning with bass enhancement. Off plays these headphones without it</string>
+    <string name="dolby_optimizer_summary">Dolby tuning for these headphones, with extra bass</string>
     <string name="dolby_ieq_amount_title">Intelligent equalizer strength</string>
     <string name="dolby_dialogue_ducking_title">Dialogue ducking</string>
     <string name="dolby_dialogue_ducking_summary">Lower music and effects while people speak</string>
@@ -77,10 +77,10 @@
     <string name="dolby_spatial_summary_on">Dolby Atmos spatial audio on these headphones</string>
     <string name="dolby_spatial_summary_head_tracking">On, with head tracking</string>
     <string name="dolby_spatial_summary_off">Off for these headphones</string>
-    <string name="dolby_spatial_summary_unavailable">On, but these headphones can\'t use it right now</string>
+    <string name="dolby_spatial_summary_unavailable">On, but not available for these headphones</string>
     <string name="dolby_spatial_summary_no_device">Play to headphones to turn it on</string>
     <string name="dolby_spatial_stereo_title">Spatialize stereo audio</string>
-    <string name="dolby_spatial_stereo_summary">Give stereo music and videos spatial sound as well, not only multichannel audio</string>
+    <string name="dolby_spatial_stereo_summary">Also use spatial sound for stereo music and videos</string>
     <string name="dolby_spatial_status_on">Spatial audio</string>
     <string name="dolby_spatial_status_head_tracking">Spatial audio with head tracking</string>
     <string name="dolby_spatial_status_unavailable">Spatial audio unavailable</string>
@@ -97,7 +97,7 @@
     <string name="dolby_presets_exported">Presets exported</string>
     <string name="dolby_presets_export_failed">Could not export the presets</string>
     <string name="dolby_reset_title">Reset profile</string>
-    <string name="dolby_reset_summary">Restore this profile\'s default Dolby settings</string>
+    <string name="dolby_reset_summary">Go back to this profile\'s Dolby defaults</string>
     <string name="dolby_preset_flat">Flat</string>
     <string name="dolby_preset_rock">Rock</string>
     <string name="dolby_preset_jazz">Jazz</string>
@@ -125,20 +125,20 @@
     <string name="dolby_call_bypass_title">Pause Dolby during calls</string>
     <string name="calls_title">Calls</string>
     <string name="voice_isolation_title">Voice isolation</string>
-    <string name="voice_isolation_summary">Cut background noise from your mic on calls, like stock\'s vocal prominence. Works on the earpiece and speaker</string>
-    <string name="dolby_call_bypass_summary">Calls and VoIP keep their own processing, and media sounds the same afterwards</string>
+    <string name="voice_isolation_summary">Reduces background noise on your mic during calls</string>
+    <string name="dolby_call_bypass_summary">Leave calls untouched by Dolby</string>
 
     <!-- Per-device state memory -->
     <string name="device_state_memory_title">Per-device audio memory</string>
-    <string name="device_state_memory_summary">Remember Dolby settings for each audio device (headphones, speakers, Bluetooth)</string>
-    <string name="device_state_memory_conflict_summary">Turns off app profiles, they both pick the profile</string>
-    <string name="app_profile_conflict_summary">Turns off per-device memory, they both pick the profile</string>
+    <string name="device_state_memory_summary">Remember Dolby settings for each headphone, speaker and Bluetooth device</string>
+    <string name="device_state_memory_conflict_summary">Turns off app profiles</string>
+    <string name="app_profile_conflict_summary">Turns off per-device settings</string>
 
     <!-- Per-app profiles -->
     <string name="app_profiles_title">App profiles</string>
     <string name="app_profiles_subtitle">Choose a Dolby profile for each app</string>
     <string name="app_profiles_enable">Switch profile per app</string>
-    <string name="app_profiles_enable_summary">Play an app\'s profile while it is in the foreground</string>
+    <string name="app_profiles_enable_summary">Use an app\'s profile while it\'s open</string>
     <string name="app_profiles_headphone_only">Only with headphones</string>
     <string name="app_profiles_headphone_only_summary">Keep your profile on the speaker</string>
     <string name="app_profiles_default">Default</string>
