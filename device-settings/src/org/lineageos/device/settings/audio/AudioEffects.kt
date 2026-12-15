@@ -282,10 +282,9 @@ object AudioEffects {
             if (outputRebuilt) pendingOutputRebuilt = true
             return
         }
-        if (deviceChanged) {
-            deviceMemory(app).onOutputChanged()
-            SpatialAudio.applyStereo(app)
-        }
+        if (deviceChanged) deviceMemory(app).onOutputChanged()
+        // The output switcher moves media without adding or removing a device.
+        SpatialAudio.applyStereo(app)
         when (getMode(app)) {
             MODE_DOLBY -> {
                 DolbyController.get(app).reapply()

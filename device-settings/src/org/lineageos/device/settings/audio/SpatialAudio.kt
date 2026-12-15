@@ -112,12 +112,12 @@ object SpatialAudio {
         applyStereo(context)
     }
 
-    /** Spatializes stereo media on headphones, except under O-Reality. */
+    /** Spatializes stereo media on any output spatial audio is on for, except under O-Reality. */
     fun applyStereo(context: Context) {
         val want =
             isStereoEnabled(context) &&
                 AudioEffects.getMode(context) != AudioEffects.MODE_OREALITY &&
-                headphones(context) != null
+                isOnForMediaDevice(context)
         if (SystemProperties.getBoolean(STEREO_PROP, false) == want) return
         try {
             SystemProperties.set(STEREO_PROP, want.toString())
@@ -126,6 +126,17 @@ object SpatialAudio {
             return
         }
         reroute(context)
+    }
+
+    private fun isOnForMediaDevice(context: Context): Boolean {
+        val s = spatializer(context) ?: return false
+        val device = mediaDevice(context) ?: return false
+        return try {
+            s.isEnabled && s.compatibleAudioDevices.contains(device)
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "Cannot read the spatializer state", e)
+            false
+        }
     }
 
     /** Has the spatializer route playing media again, so the new stereo choice takes effect. */
